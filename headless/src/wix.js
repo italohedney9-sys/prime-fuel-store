@@ -78,8 +78,8 @@ async function wix(path, { method = 'POST', body, query } = {}, retried = false)
 
 // ---------------------------------------------------------------- images & money
 export function img(media, w = 600, h = 600) {
-  const url = media?.image?.url || media?.url || '';
-  const m = url.match(/static\.wixstatic\.com\/media\/([^/?#]+)/);
+  const url = typeof media === 'string' ? media : media?.image?.url || media?.url || media?.id || '';
+  const m = url.match(/static\.wixstatic\.com\/media\/([^/?#]+)/) || url.match(/^wix:image:\/\/v1\/([^/#]+)/) || url.match(/^([0-9a-f]{6}_[0-9a-f]{32}~mv2\.\w+)$/);
   return m ? `https://static.wixstatic.com/media/${m[1]}/v1/fill/w_${w},h_${h},al_c,q_85/${m[1]}` : url;
 }
 
@@ -186,7 +186,13 @@ export async function fetchProductBySlug(slug) {
     inStock: v.inventoryStatus?.inStock !== false,
     image: v.media ? img(v.media, 1000, 1250) : ''
   }));
-  return { ...base, description: p.plainDescription || '', gallery, options, variants, categoryIds: (p.directCategoriesInfo?.categories || []).map(c => c.id) };
+  return { ...base, description: htmlToText(p.plainDescription || ''), gallery, options, variants, categoryIds: (p.directCategoriesInfo?.categories || []).map(c => c.id) };
+}
+
+function htmlToText(html) {
+  const doc = new DOMParser().parseFromString(String(html), 'text/html');
+  doc.querySelectorAll('p, br, li, h1, h2, h3, h4').forEach(n => n.append('\n'));
+  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /** The variant matching every selected option (optionId → choiceId), or null. */
@@ -209,16 +215,23 @@ const CART_ERRORS = {
 function cartError(e) { return new Error(CART_ERRORS[e?.code] || e?.message || 'Something went wrong. Please try again.'); }
 
 const imageCache = new Map();
+const tr = x => (typeof x === 'string' ? x : x?.translated || x?.original || '');
+const fmt = (m, cur) => { const v = m?.convertedAmount ?? m?.amount; return v == null || v === '' ? '' : money(v, cur || 'USD'); };
 async function cartView(raw) {
+  const cur = raw?.currency || raw?.conversionCurrency || 'USD';
   const lines = (raw?.lineItems || []).map(l => ({
     id: l.id,
-    productId: l.catalogReference?.catalogItemId,
-    name: l.productName?.original || l.name?.original || 'Item',
-    options: (l.descriptionLines || []).map(d => d.plainText?.original || d.colorInfo?.original || '').filter(Boolean).join(' · '),
-    quantity: l.quantity ?? l.quantityInfo?.requestedQuantity ?? 1,
-    unit: l.price?.formattedAmount || l.pricing?.unitPrice?.formattedAmount || money(l.price?.amount ?? l.pricing?.unitPrice?.amount, raw.currency || 'USD'),
-    total: l.lineItemPrice?.formattedAmount || l.pricing?.totalPrice?.formattedAmount || money(l.lineItemPrice?.amount ?? l.pricing?.totalPrice?.amount, raw.currency || 'USD'),
-    image: l.media ? img(l.media, 200, 250) : ''
+    productId: l.source?.catalogReference?.catalogItemId,
+    name: tr(l.name) || 'Item',
+    options: (l.attributes?.descriptionLines || []).map(d => {
+      const label = tr(d.name), value = tr(d.plainText) || tr(d.colorInfo);
+      return label && value ? `${/^option\s*#/i.test(label) ? 'Option' : label}: ${value}` : value || label;
+    }).filter(Boolean).join(' · '),
+    quantity: l.quantityInfo?.confirmedQuantity ?? l.quantityInfo?.requestedQuantity ?? 1,
+    unit: fmt(l.pricing?.unitPrice, cur),
+    total: fmt(l.pricing?.totalPrice, cur),
+    status: l.status || 'IN_STOCK',
+    image: l.attributes?.image ? img(l.attributes.image, 200, 250) : ''
   }));
   const missing = [...new Set(lines.filter(l => !l.image && l.productId && !imageCache.has(l.productId)).map(l => l.productId))];
   if (missing.length) {
@@ -232,19 +245,18 @@ async function cartView(raw) {
   if (lines.length) {
     try {
       const est = await wix(`${CART}/estimate`, { body: { calculateTax: true, calculateAdditionalFees: true } });
-      const s = est.priceSummary || {};
-      totals = { subtotal: s.subtotal?.formattedAmount, discount: Number(s.discount?.amount) > 0 ? s.discount.formattedAmount : '', total: s.total?.formattedAmount };
+      const ps = est.summary?.priceSummary || est.priceSummary || {};
+      totals = { subtotal: fmt(ps.subtotal, cur), discount: Number(ps.discount?.amount) > 0 ? fmt(ps.discount, cur) : '', total: fmt(ps.total, cur) };
     } catch { /* display nicety */ }
   }
-  const sub = raw?.subtotal;
   return {
     id: raw?.id || null,
     lines,
     count: lines.reduce((n, l) => n + Number(l.quantity || 0), 0),
-    subtotal: totals?.subtotal || sub?.formattedAmount || money(sub?.amount, raw?.currency || 'USD'),
+    subtotal: totals?.subtotal || lines.length && money(lines.reduce((n, l) => n + Number(String(l.total).replace(/[^0-9.]/g, '') || 0), 0), cur) || '',
     discount: totals?.discount || '',
     total: totals?.total || '',
-    coupon: raw?.appliedDiscounts?.find(d => d.coupon)?.coupon?.code || raw?.coupons?.[0]?.code || ''
+    coupon: raw?.coupons?.[0]?.code || ''
   };
 }
 
@@ -270,8 +282,9 @@ export async function addToCart(product, variant, quantity, selected) {
     const res = await wix(`${CART}/add-line-items`, {
       body: { catalogItems: [{ quantity, catalogReference: { catalogItemId: product.id, appId: WIX_STORES_APP_ID, ...(Object.keys(options).length ? { options } : {}) } }] }
     });
-    const added = (res.cart?.lineItems || []).some(l => l.catalogReference?.catalogItemId === product.id);
-    if (!added) throw new Error('This item could not be added. Please choose another option.');
+    const line = (res.cart?.lineItems || []).find(l => l.source?.catalogReference?.catalogItemId === product.id && (!options.variantId || l.source?.catalogReference?.options?.variantId === options.variantId));
+    if (line?.status && line.status !== 'IN_STOCK') throw new Error('This item is not available right now.');
+    if (!line || line.quantityInfo?.confirmedQuantity === 0) throw new Error('This item could not be added. Please choose another option.');
     return cartView(res.cart);
   } catch (e) { throw e instanceof WixError ? cartError(e) : e; }
 }

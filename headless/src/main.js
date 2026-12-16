@@ -241,6 +241,31 @@ async function shop(slug) {
   }
 }
 
+
+// A supplier option whose choices read "Color / Size" is shown as two pickers that resolve to the one choice.
+function splitOption(o) {
+  if (o.choices.length < 4 || !o.choices.every(c => c.label.split(' / ').length === 2)) return null;
+  const a = [...new Set(o.choices.map(c => c.label.split(' / ')[0]))];
+  const b = [...new Set(o.choices.map(c => c.label.split(' / ')[1]))];
+  return a.length > 1 && b.length > 1 ? { a, b } : null;
+}
+
+function optionHtml(o) {
+  const split = splitOption(o);
+  if (split) {
+    return ['a', 'b'].map((part, k) => `
+      <fieldset class="opt">
+        <legend>${k ? 'Size' : 'Color'}: <span data-part-sel="${o.id}-${part}">Select</span></legend>
+        <div class="opt-choices">${split[part].map(v => `<button type="button" class="opt-btn" data-part="${part}" data-optsplit="${o.id}" data-val="${esc(v)}">${esc(v)}</button>`).join('')}</div>
+      </fieldset>`).join('');
+  }
+  return `
+    <fieldset class="opt">
+      <legend>${esc(o.label)}${o.choices.length > 1 ? ': <span data-sel="' + o.id + '">Select</span>' : ''}</legend>
+      <div class="opt-choices">${o.choices.map(c => `<button type="button" class="opt-btn" data-opt="${o.id}" data-choice="${c.id}" ${c.inStock ? '' : 'disabled'}>${esc(c.label)}</button>`).join('')}</div>
+    </fieldset>`;
+}
+
 async function product(slug) {
   app.innerHTML = `<section class="pdp page-top"><div class="pdp-gallery skeleton"><div class="card-img"></div></div><div class="pdp-info"><div class="sk-line"></div><div class="sk-line short"></div></div></section>`;
   let p;
@@ -263,11 +288,7 @@ async function product(slug) {
         <h1>${esc(p.name)}</h1>
         <p class="pdp-price" data-price>${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
         <p class="ship-note">Free US shipping over $40 · 10% off your first order with code <b>FUEL</b></p>
-        ${p.options.map(o => `
-          <fieldset class="opt">
-            <legend>${esc(o.label)}${o.choices.length > 1 ? ': <span data-sel="' + o.id + '">Select</span>' : ''}</legend>
-            <div class="opt-choices">${o.choices.map(c => `<button type="button" class="opt-btn ${selected[o.id] === c.id ? 'active' : ''}" data-opt="${o.id}" data-choice="${c.id}" ${c.inStock ? '' : 'disabled'}>${esc(c.label)}</button>`).join('')}</div>
-          </fieldset>`).join('')}
+        ${p.options.map(optionHtml).join('')}
         <div class="qty-row">
           <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease">−</button><span data-qtyval>1</span><button type="button" data-qty="1" aria-label="Increase">+</button></div>
           <button class="btn btn-wide" data-add ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button>
@@ -305,15 +326,37 @@ async function product(slug) {
     msg.textContent = '';
     refresh();
   }));
+  const parts = {};
+  app.querySelectorAll('[data-optsplit]').forEach(b => b.addEventListener('click', () => {
+    const o = p.options.find(x => x.id === b.dataset.optsplit);
+    const key = `${o.id}-${b.dataset.part}`;
+    parts[key] = b.dataset.val;
+    app.querySelectorAll(`[data-optsplit="${o.id}"][data-part="${b.dataset.part}"]`).forEach(x => x.classList.toggle('active', x === b));
+    app.querySelector(`[data-part-sel="${key}"]`).textContent = b.dataset.val;
+    const a = parts[`${o.id}-a`], s = parts[`${o.id}-b`];
+    // grey out sizes that don't exist for the chosen color (and vice versa)
+    app.querySelectorAll(`[data-optsplit="${o.id}"]`).forEach(x => {
+      const other = x.dataset.part === 'a' ? s : a;
+      if (!other) { x.disabled = false; return; }
+      const label = x.dataset.part === 'a' ? `${x.dataset.val} / ${other}` : `${other} / ${x.dataset.val}`;
+      const c = o.choices.find(ch => ch.label === label);
+      x.disabled = !c || !c.inStock;
+    });
+    const match = a && s ? o.choices.find(ch => ch.label === `${a} / ${s}`) : null;
+    if (match) selected[o.id] = match.id; else delete selected[o.id];
+    msg.textContent = '';
+    refresh();
+  }));
   app.querySelectorAll('[data-qty]').forEach(b => b.addEventListener('click', () => {
     qty = Math.max(1, Math.min(10, qty + Number(b.dataset.qty)));
     app.querySelector('[data-qtyval]').textContent = qty;
   }));
+  p.options.forEach(o => { if (selected[o.id]) app.querySelector(`[data-choice="${selected[o.id]}"]`)?.classList.add('active'); });
   refresh();
 
   const add = async btn => {
     const missing = p.options.find(o => !selected[o.id]);
-    if (missing) { msg.textContent = `Please choose a ${missing.label.toLowerCase()}.`; app.querySelector('.opt')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (missing) { msg.textContent = splitOption(missing) ? 'Please choose a color and size.' : `Please choose a ${missing.label.toLowerCase()}.`; app.querySelector('.opt')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const v = resolveVariant(p, selected);
     if (p.options.length && !v) { msg.textContent = 'That combination is not available.'; return; }
     if (v && !v.inStock) { msg.textContent = 'That option is sold out.'; return; }
