@@ -111,12 +111,12 @@ async function home() {
       <li><b>Secure checkout</b> powered by Wix</li>
     </ul>
     <section class="block">
-      <div class="block-head"><h2>Shop by category</h2></div>
-      <div class="chips" data-cats>${NAV.slice(1).map(n => `<a class="chip" href="#/shop/${n.slug}">${n.label}</a>`).join('')}</div>
-    </section>
-    <section class="block">
       <div class="block-head"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
       <div class="grid" data-essentials>${skeleton(4)}</div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>Shop by category</h2></div>
+      <div class="chips" data-cats>${NAV.slice(1).map(n => `<a class="chip" href="#/shop/${n.slug}">${n.label}</a>`).join('')}</div>
     </section>
     <section class="block">
       <div class="block-head"><h2>All products</h2><a href="#/shop">Shop all</a></div>
