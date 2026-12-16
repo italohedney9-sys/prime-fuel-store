@@ -96,32 +96,42 @@ function errorBlock(msg) {
 async function home() {
   setMeta('', '');
   app.innerHTML = `
-    <section class="hero">
-      <p class="eyebrow">Performance gear</p>
-      <h1>BUILT<br>FOR MORE.</h1>
-      <p class="lead">Training apparel and home-gym equipment for people who don't settle.</p>
-      <div class="hero-cta">
-        <a class="btn" href="#/shop/men">Shop Men</a>
-        <a class="btn btn-ghost" href="#/shop/women">Shop Women</a>
+    <section class="cine" aria-label="PRIME FUEL">
+      <div class="cine-slides" data-slides></div>
+      <div class="cine-shade" aria-hidden="true"></div>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="cine-content">
+        <p class="eyebrow reveal-line" style="--d:.1s">Performance gear · Season 01</p>
+        <h1 class="cine-title"><span class="reveal-line" style="--d:.25s">BUILT</span><span class="reveal-line" style="--d:.45s">FOR <em>MORE.</em></span></h1>
+        <p class="lead reveal-line" style="--d:.7s">Training apparel and home-gym gear for people who don't settle.</p>
+        <div class="hero-cta reveal-line" style="--d:.9s">
+          <a class="btn" href="#/shop/men">Shop Men</a>
+          <a class="btn btn-ghost" href="#/shop/women">Shop Women</a>
+        </div>
       </div>
+      <a class="scroll-cue" href="#essentials" aria-label="Scroll to products" data-cue><span></span></a>
     </section>
-    <ul class="trust">
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $40</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
+    <section class="block" id="essentials">
+      <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
+      <div class="grid" data-essentials>${skeleton(4)}</div>
+    </section>
+    <section class="spotlight reveal" data-spotlight hidden></section>
+    <section class="block">
+      <div class="block-head reveal"><h2>Shop by category</h2></div>
+      <div class="cat-tiles" data-cats>${NAV.slice(1).map(n => `<a class="cat-tile reveal" href="#/shop/${n.slug}"><span>${n.label}</span></a>`).join('')}</div>
+    </section>
+    <ul class="trust reveal">
       <li><b>Free shipping</b> on US orders over $40</li>
       <li><b>10% off</b> your first order: code FUEL</li>
       <li><b>Secure checkout</b> powered by Wix</li>
     </ul>
     <section class="block">
-      <div class="block-head"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
-      <div class="grid" data-essentials>${skeleton(4)}</div>
-    </section>
-    <section class="block">
-      <div class="block-head"><h2>Shop by category</h2></div>
-      <div class="chips" data-cats>${NAV.slice(1).map(n => `<a class="chip" href="#/shop/${n.slug}">${n.label}</a>`).join('')}</div>
-    </section>
-    <section class="block">
-      <div class="block-head"><h2>All products</h2><a href="#/shop">Shop all</a></div>
+      <div class="block-head reveal"><h2>All products</h2><a href="#/shop">Shop all</a></div>
       <div class="grid" data-all>${skeleton(8)}</div>
     </section>`;
+  app.querySelector('[data-cue]').addEventListener('click', e => { e.preventDefault(); document.getElementById('essentials').scrollIntoView({ behavior: 'smooth' }); });
+  observeReveals();
   try {
     const cats = await fetchCategories();
     const ess = cats.find(c => c.slug === 'the-essentials');
@@ -129,16 +139,65 @@ async function home() {
       ess ? searchProducts({ categoryId: ess.id, limit: 8 }) : Promise.resolve({ products: [] }),
       searchProducts({ limit: 12 })
     ]);
+    const pool = [...a.products, ...b.products].filter(p => p.hero);
+    startSlides(pool.slice(0, 5));
     const essEl = app.querySelector('[data-essentials]');
     if (essEl) essEl.innerHTML = a.products.length ? a.products.map(card).join('') : '';
     if (!a.products.length) essEl?.closest('.block')?.remove();
+    const star = b.products.find(p => p.hero && !a.products.some(x => x.id === p.id)) || pool[0];
+    const spot = app.querySelector('[data-spotlight]');
+    if (star && spot) {
+      spot.hidden = false;
+      spot.innerHTML = `
+        <div class="spot-img"><img src="${esc(star.hero)}" alt="${esc(star.name)}" loading="lazy"></div>
+        <div class="spot-copy">
+          <p class="eyebrow">Featured</p>
+          <h2>${esc(star.name)}</h2>
+          <p class="pdp-price">${star.priceFrom ? 'From ' : ''}${esc(star.price)}</p>
+          <a class="btn" href="#/product/${encodeURIComponent(star.slug)}">Shop now</a>
+        </div>`;
+    }
     const allEl = app.querySelector('[data-all]');
     if (allEl) allEl.innerHTML = b.products.map(card).join('') || '<p class="muted">New products coming soon.</p>';
+    observeReveals();
   } catch (e) {
     console.error(e);
     const el = app.querySelector('[data-all]');
     if (el) el.outerHTML = errorBlock('We could not load the products right now.');
   }
+}
+
+// Cinematic hero: slow cross-fading, slowly zooming product stills (Ken Burns).
+let slideTimer = null;
+function startSlides(items) {
+  clearInterval(slideTimer);
+  const box = app.querySelector('[data-slides]');
+  if (!box || !items.length) return;
+  box.innerHTML = items.map((p, i) => `<div class="slide ${i ? '' : 'on'}" style="--x:${i % 2 ? '-3%' : '3%'}"><img src="${esc(p.hero)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
+  if (items.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  const slides = [...box.children];
+  slideTimer = setInterval(() => {
+    if (!document.body.contains(box)) { clearInterval(slideTimer); return; }
+    slides[i].classList.remove('on');
+    i = (i + 1) % slides.length;
+    slides[i].classList.add('on');
+  }, 5200);
+}
+
+let revealObs = null;
+function observeReveals() {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.reveal, .grid .card').forEach(el => el.classList.add('in'));
+    return;
+  }
+  revealObs ??= new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  document.querySelectorAll('.reveal:not(.in), .grid .card:not(.in)').forEach((el, k) => {
+    if (el.classList.contains('card')) el.style.setProperty('--d', `${(k % 4) * 70}ms`);
+    revealObs.observe(el);
+  });
 }
 
 async function shop(slug) {
@@ -163,6 +222,7 @@ async function shop(slug) {
     const more = app.querySelector('[data-more]');
     let page = await searchProducts({ categoryId: cat?.id, limit: 24 });
     grid.innerHTML = page.products.map(card).join('') || '<p class="muted">No products here yet.</p>';
+    observeReveals();
     const syncMore = () => { more.hidden = !page.nextCursor; };
     syncMore();
     more.onclick = async () => {
@@ -170,6 +230,7 @@ async function shop(slug) {
       try {
         page = await searchProducts({ cursor: page.nextCursor, limit: 24 });
         grid.insertAdjacentHTML('beforeend', page.products.map(card).join(''));
+        observeReveals();
         syncMore();
       } catch { toast('Could not load more products.', false); }
       more.disabled = false;
@@ -278,6 +339,7 @@ async function product(slug) {
     const items = r.products.filter(x => x.id !== p.id).slice(0, 8);
     const el = app.querySelector('[data-related]');
     if (el) el.innerHTML = items.map(card).join('');
+    observeReveals();
     if (!items.length) el?.closest('.block')?.remove();
   } catch { app.querySelector('[data-related]')?.closest('.block')?.remove(); }
 }
@@ -365,6 +427,7 @@ function route() {
   const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean).map(decodeURIComponent);
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
+  document.body.classList.toggle('on-home', !parts.length);
   if (!parts.length) return home();
   if (parts[0] === 'shop') return shop(parts[1] || '');
   if (parts[0] === 'product' && parts[1]) return product(parts[1]);
@@ -374,5 +437,6 @@ function route() {
 
 shell();
 window.addEventListener('hashchange', route);
+window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive: true });
 route();
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});

@@ -98,6 +98,7 @@ function summary(p) {
     slug: p.slug,
     name: p.name,
     image: img(p.media?.main, 600, 750),
+    hero: img(p.media?.main, 1600, 1600),
     priceFrom: min?.amount != null && max?.amount != null && min.amount !== max.amount,
     price: min?.formattedAmount || money(min?.amount, p.currency),
     compareAt: cmp && Number(cmp.amount) > Number(min?.amount) ? cmp.formattedAmount || money(cmp.amount, p.currency) : '',
