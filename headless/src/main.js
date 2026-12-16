@@ -1,114 +1,378 @@
-
 import './style.css';
-import { createClient, OAuthStrategy } from '@wix/sdk';
-import { products } from '@wix/stores';
+import {
+  searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
+  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl
+} from './wix.js';
 
-const clientId = import.meta.env.VITE_WIX_CLIENT_ID;
 const app = document.querySelector('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const BASE_URL = new URL(import.meta.env.BASE_URL, window.location.origin).href;
 
-app.innerHTML = `
-  <section class="status">
-    <p class="eyebrow">PRIME FUEL STORE</p>
-    <h1>Built for your next level.</h1>
-    <p id="catalog-status">Connecting to the store...</p>
-    <div id="products"></div>
-  </section>
-`;
+// Main navigation: category slugs that exist in the Wix store.
+const NAV = [
+  { label: 'Shop All', slug: '' },
+  { label: 'Men', slug: 'men' },
+  { label: 'Women', slug: 'women' },
+  { label: 'Equipment', slug: 'accessories' },
+  { label: 'Footwear', slug: 'footwear' }
+];
 
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
+let cart = { lines: [], count: 0 };
+
+// ---------------------------------------------------------------- layout
+function shell() {
+  document.body.insertAdjacentHTML('afterbegin', `
+    <div class="announce" role="note">
+      <span>Free US shipping over $40</span><span class="dot">•</span>
+      <span>10% off your first order: code <b>FUEL</b></span><span class="dot hide-sm">•</span>
+      <span class="hide-sm">Secure checkout</span>
+    </div>
+    <header class="header">
+      <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" data-menu>
+        <span></span><span></span><span></span>
+      </button>
+      <a class="logo" href="#/" aria-label="PRIME FUEL home"><span class="logo-mark" aria-hidden="true"></span>PRIME FUEL</a>
+      <nav class="nav" aria-label="Main">
+        ${NAV.map(n => `<a href="#/shop${n.slug ? '/' + n.slug : ''}">${n.label}</a>`).join('')}
+      </nav>
+      <a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/></svg>
+        <span class="cart-count" data-count hidden>0</span>
+      </a>
+    </header>`);
+  document.body.insertAdjacentHTML('beforeend', `
+    <footer class="footer">
+      <div class="footer-brand"><span class="logo-mark" aria-hidden="true"></span>PRIME FUEL <small>BUILT FOR MORE</small></div>
+      <div class="footer-cols">
+        <div><h4>Shop</h4>${NAV.map(n => `<a href="#/shop${n.slug ? '/' + n.slug : ''}">${n.label}</a>`).join('')}</div>
+        <div><h4>Help</h4><a href="https://www.primefuelstore.net/contact">Contact</a><a href="https://www.primefuelstore.net/about-us">About us</a></div>
+        <div><h4>Checkout</h4><p>Payments are processed on our secure Wix checkout. Shipping and taxes are calculated there.</p></div>
+      </div>
+      <p class="copy">© ${new Date().getFullYear()} PRIME FUEL</p>
+    </footer>`);
+  document.querySelector('[data-menu]').addEventListener('click', e => {
+    const open = document.body.classList.toggle('menu-open');
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
 }
 
-async function loadProducts() {
-  const status = document.querySelector('#catalog-status');
-  const container = document.querySelector('#products');
+function setCount(n) {
+  const el = document.querySelector('[data-count]');
+  el.textContent = n;
+  el.hidden = !n;
+}
 
-  if (!clientId) {
-    status.textContent = 'Wix Client ID not configured.';
-    return;
+function setMeta(title, description) {
+  document.title = title ? `${title} | PRIME FUEL` : 'PRIME FUEL | Performance gear built for more';
+  document.querySelector('meta[name="description"]').setAttribute('content',
+    description || 'Performance training apparel and gym gear for men and women. Free US shipping over $40.');
+}
+
+function toast(msg, ok = true) {
+  const t = document.createElement('div');
+  t.className = `toast ${ok ? '' : 'error'}`;
+  t.setAttribute('role', 'status');
+  t.textContent = msg;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+const skeleton = n => Array.from({ length: n }, () => '<div class="card skeleton"><div class="card-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
+
+function card(p) {
+  return `<a class="card" href="#/product/${encodeURIComponent(p.slug)}">
+    <div class="card-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : '<span class="no-img">PRIME FUEL</span>'}
+      ${!p.inStock ? '<span class="badge out">Sold out</span>' : p.compareAt ? '<span class="badge">Sale</span>' : ''}</div>
+    <h3>${esc(p.name)}</h3>
+    <p class="price">${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
+  </a>`;
+}
+
+function errorBlock(msg) {
+  return `<div class="empty"><p>${esc(msg)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`;
+}
+
+// ---------------------------------------------------------------- pages
+async function home() {
+  setMeta('', '');
+  app.innerHTML = `
+    <section class="hero">
+      <p class="eyebrow">Performance gear</p>
+      <h1>BUILT<br>FOR MORE.</h1>
+      <p class="lead">Training apparel and home-gym equipment for people who don't settle.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#/shop/men">Shop Men</a>
+        <a class="btn btn-ghost" href="#/shop/women">Shop Women</a>
+      </div>
+    </section>
+    <ul class="trust">
+      <li><b>Free shipping</b> on US orders over $40</li>
+      <li><b>10% off</b> your first order: code FUEL</li>
+      <li><b>Secure checkout</b> powered by Wix</li>
+    </ul>
+    <section class="block">
+      <div class="block-head"><h2>Shop by category</h2></div>
+      <div class="chips" data-cats>${NAV.slice(1).map(n => `<a class="chip" href="#/shop/${n.slug}">${n.label}</a>`).join('')}</div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
+      <div class="grid" data-essentials>${skeleton(4)}</div>
+    </section>
+    <section class="block">
+      <div class="block-head"><h2>All products</h2><a href="#/shop">Shop all</a></div>
+      <div class="grid" data-all>${skeleton(8)}</div>
+    </section>`;
+  try {
+    const cats = await fetchCategories();
+    const ess = cats.find(c => c.slug === 'the-essentials');
+    const [a, b] = await Promise.all([
+      ess ? searchProducts({ categoryId: ess.id, limit: 8 }) : Promise.resolve({ products: [] }),
+      searchProducts({ limit: 12 })
+    ]);
+    const essEl = app.querySelector('[data-essentials]');
+    if (essEl) essEl.innerHTML = a.products.length ? a.products.map(card).join('') : '';
+    if (!a.products.length) essEl?.closest('.block')?.remove();
+    const allEl = app.querySelector('[data-all]');
+    if (allEl) allEl.innerHTML = b.products.map(card).join('') || '<p class="muted">New products coming soon.</p>';
+  } catch (e) {
+    console.error(e);
+    const el = app.querySelector('[data-all]');
+    if (el) el.outerHTML = errorBlock('We could not load the products right now.');
   }
+}
+
+async function shop(slug) {
+  app.innerHTML = `<section class="block page-top">
+      <h1 class="page-title" data-title>${slug ? '' : 'Shop all'}</h1>
+      <div class="chips scroll" data-chips></div>
+      <div class="grid" data-grid>${skeleton(8)}</div>
+      <div class="more"><button class="btn btn-ghost" data-more hidden>Load more</button></div>
+    </section>`;
+  try {
+    const cats = await fetchCategories();
+    const cat = slug ? cats.find(c => c.slug === slug) : null;
+    if (slug && !cat) { notFound('That category does not exist.'); return; }
+    const title = cat ? cat.name : 'Shop all';
+    setMeta(title, cat?.description || `Shop ${title.toLowerCase()} at PRIME FUEL. Free US shipping over $40.`);
+    app.querySelector('[data-title]').textContent = title;
+    const top = ['men', 'women', 'accessories', 'footwear', 'clothing', 'the-essentials', 'complete-the-kit'];
+    const chips = [{ name: 'All', slug: '' }, ...cats.filter(c => top.includes(c.slug)).sort((a, b) => top.indexOf(a.slug) - top.indexOf(b.slug))];
+    app.querySelector('[data-chips]').innerHTML = chips.map(c =>
+      `<a class="chip ${c.slug === (slug || '') ? 'active' : ''}" href="#/shop${c.slug ? '/' + c.slug : ''}">${esc(c.name === 'Accessories' ? 'Equipment' : c.name)}</a>`).join('');
+    const grid = app.querySelector('[data-grid]');
+    const more = app.querySelector('[data-more]');
+    let page = await searchProducts({ categoryId: cat?.id, limit: 24 });
+    grid.innerHTML = page.products.map(card).join('') || '<p class="muted">No products here yet.</p>';
+    const syncMore = () => { more.hidden = !page.nextCursor; };
+    syncMore();
+    more.onclick = async () => {
+      more.disabled = true;
+      try {
+        page = await searchProducts({ cursor: page.nextCursor, limit: 24 });
+        grid.insertAdjacentHTML('beforeend', page.products.map(card).join(''));
+        syncMore();
+      } catch { toast('Could not load more products.', false); }
+      more.disabled = false;
+    };
+  } catch (e) {
+    console.error(e);
+    app.querySelector('[data-grid]').outerHTML = errorBlock('We could not load the products right now.');
+  }
+}
+
+async function product(slug) {
+  app.innerHTML = `<section class="pdp page-top"><div class="pdp-gallery skeleton"><div class="card-img"></div></div><div class="pdp-info"><div class="sk-line"></div><div class="sk-line short"></div></div></section>`;
+  let p;
+  try { p = await fetchProductBySlug(slug); }
+  catch (e) { if (e.status === 404) { notFound('This product is no longer available.'); return; } console.error(e); app.innerHTML = errorBlock('We could not load this product.'); return; }
+  setMeta(p.name, (p.description || `${p.name} at PRIME FUEL.`).slice(0, 155));
+
+  const selected = {};
+  p.options.forEach(o => { if (o.choices.length === 1) selected[o.id] = o.choices[0].id; });
+  let qty = 1;
+
+  app.innerHTML = `
+    <nav class="crumbs page-top"><a href="#/shop">Shop</a> / <span>${esc(p.name)}</span></nav>
+    <section class="pdp">
+      <div class="pdp-gallery">
+        <div class="pdp-main"><img data-main src="${esc(p.gallery[0] || '')}" alt="${esc(p.name)}"></div>
+        ${p.gallery.length > 1 ? `<div class="thumbs">${p.gallery.map((g, i) => `<button class="thumb ${i ? '' : 'active'}" data-thumb="${esc(g)}" aria-label="Image ${i + 1}"><img src="${esc(g.replace(/w_1000,h_1250/, 'w_160,h_200'))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      </div>
+      <div class="pdp-info">
+        <h1>${esc(p.name)}</h1>
+        <p class="pdp-price" data-price>${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
+        <p class="ship-note">Free US shipping over $40 · 10% off your first order with code <b>FUEL</b></p>
+        ${p.options.map(o => `
+          <fieldset class="opt">
+            <legend>${esc(o.label)}${o.choices.length > 1 ? ': <span data-sel="' + o.id + '">Select</span>' : ''}</legend>
+            <div class="opt-choices">${o.choices.map(c => `<button type="button" class="opt-btn ${selected[o.id] === c.id ? 'active' : ''}" data-opt="${o.id}" data-choice="${c.id}" ${c.inStock ? '' : 'disabled'}>${esc(c.label)}</button>`).join('')}</div>
+          </fieldset>`).join('')}
+        <div class="qty-row">
+          <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease">−</button><span data-qtyval>1</span><button type="button" data-qty="1" aria-label="Increase">+</button></div>
+          <button class="btn btn-wide" data-add ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button>
+        </div>
+        <p class="form-msg" data-msg role="alert"></p>
+        ${p.description ? `<div class="desc"><h2>Details</h2><p>${esc(p.description).replace(/\n/g, '<br>')}</p></div>` : ''}
+        <ul class="pdp-trust"><li>Secure checkout</li><li>Shipping calculated at checkout</li><li>Questions? <a href="https://www.primefuelstore.net/contact">Contact us</a></li></ul>
+      </div>
+    </section>
+    <div class="sticky-buy"><span data-sticky-price>${esc(p.price)}</span><button class="btn" data-add2 ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button></div>
+    <section class="block"><div class="block-head"><h2>You may also like</h2></div><div class="grid" data-related>${skeleton(4)}</div></section>`;
+
+  const mainImg = app.querySelector('[data-main]');
+  app.querySelectorAll('[data-thumb]').forEach(b => b.addEventListener('click', () => {
+    mainImg.src = b.dataset.thumb;
+    app.querySelectorAll('[data-thumb]').forEach(x => x.classList.toggle('active', x === b));
+  }));
+
+  const msg = app.querySelector('[data-msg]');
+  const refresh = () => {
+    const v = resolveVariant(p, selected);
+    if (v) {
+      app.querySelector('[data-price]').innerHTML = `${esc(v.price)}${v.compareAt ? ` <s>${esc(v.compareAt)}</s>` : ''}`;
+      app.querySelector('[data-sticky-price]').textContent = v.price;
+      if (v.image) mainImg.src = v.image;
+    }
+    p.options.forEach(o => {
+      const s = app.querySelector(`[data-sel="${o.id}"]`);
+      if (s) s.textContent = o.choices.find(c => c.id === selected[o.id])?.label || 'Select';
+    });
+  };
+  app.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+    selected[b.dataset.opt] = b.dataset.choice;
+    app.querySelectorAll(`[data-opt="${b.dataset.opt}"]`).forEach(x => x.classList.toggle('active', x === b));
+    msg.textContent = '';
+    refresh();
+  }));
+  app.querySelectorAll('[data-qty]').forEach(b => b.addEventListener('click', () => {
+    qty = Math.max(1, Math.min(10, qty + Number(b.dataset.qty)));
+    app.querySelector('[data-qtyval]').textContent = qty;
+  }));
+  refresh();
+
+  const add = async btn => {
+    const missing = p.options.find(o => !selected[o.id]);
+    if (missing) { msg.textContent = `Please choose a ${missing.label.toLowerCase()}.`; app.querySelector('.opt')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const v = resolveVariant(p, selected);
+    if (p.options.length && !v) { msg.textContent = 'That combination is not available.'; return; }
+    if (v && !v.inStock) { msg.textContent = 'That option is sold out.'; return; }
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Adding…';
+    try {
+      cart = await addToCart(p, v, qty, selected);
+      setCount(cart.count);
+      toast('Added to cart');
+      btn.textContent = 'Added ✓';
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 1500);
+      showMiniCart(p);
+    } catch (e) {
+      msg.textContent = e.message;
+      btn.textContent = label; btn.disabled = false;
+    }
+  };
+  app.querySelector('[data-add]').addEventListener('click', e => add(e.currentTarget));
+  app.querySelector('[data-add2]').addEventListener('click', e => add(e.currentTarget));
 
   try {
-    const wixClient = createClient({
-      modules: { products },
-      auth: OAuthStrategy({ clientId })
-    });
-
-    const response = await wixClient.products.queryProducts({
-      query: {
-        paging: {
-          limit: 12,
-          offset: 0
-        }
-      }
-    });
-
-    const items = response.products || [];
-
-    if (!items.length) {
-      status.textContent = 'No visible products found.';
-      return;
-    }
-
-    status.textContent = `Loading ${items.length} products...`;
-
-    const cards = await Promise.all(items.map(async product => {
-      let details = product;
-
-      try {
-        const result = await wixClient.products.getProduct(
-          product._id || product.id
-        );
-
-        details = result.product || result;
-      } catch (error) {
-        console.warn('Could not load product details:', product.name, error);
-      }
-
-      const price =
-        details.priceData?.formatted?.price ??
-        product.priceData?.formatted?.price ??
-        (details.priceData?.price != null
-          ? `${details.priceData.currency || 'USD'} ${details.priceData.price}`
-          : '');
-
-      const imageUrl =
-        details.media?.mainMedia?.image?.url ||
-        details.media?.mainMedia?.thumbnail?.url ||
-        details.media?.items?.find(item => item.mediaType === 'image')?.image?.url ||
-        details.media?.items?.find(item => item.mediaType === 'image')?.thumbnail?.url ||
-        '';
-
-      return `
-        <article class="product">
-          <div class="product-image">
-            ${imageUrl
-              ? `<img src="${escapeHTML(imageUrl)}"
-                  alt="${escapeHTML(details.name || product.name || 'Product')}"
-                  loading="lazy">`
-              : '<div class="image-placeholder">IMAGE COMING SOON</div>'}
-          </div>
-          <div class="product-info">
-            <h2>${escapeHTML(details.name || product.name || 'Product')}</h2>
-            <p class="product-price">${escapeHTML(price)}</p>
-          </div>
-        </article>
-      `;
-    }));
-
-    container.innerHTML = cards.join('');
-    status.textContent = `${items.length} products found`;
-
-  } catch (error) {
-    console.error('Wix Catalog error:', error);
-    status.textContent = 'Could not load products. Check Wix connection.';
-  }
+    const catId = p.categoryIds[0];
+    const r = await searchProducts({ categoryId: catId || null, limit: 9 });
+    const items = r.products.filter(x => x.id !== p.id).slice(0, 8);
+    const el = app.querySelector('[data-related]');
+    if (el) el.innerHTML = items.map(card).join('');
+    if (!items.length) el?.closest('.block')?.remove();
+  } catch { app.querySelector('[data-related]')?.closest('.block')?.remove(); }
 }
 
-loadProducts();
+function showMiniCart(p) {
+  document.querySelector('.mini')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="mini" role="dialog" aria-label="Added to cart">
+      <p><b>Added to cart</b> · ${esc(p.name)}</p>
+      <div class="mini-actions"><a class="btn" href="#/cart">View cart & checkout</a><button class="btn btn-ghost" data-close>Keep shopping</button></div>
+    </div>`);
+  const m = document.querySelector('.mini');
+  m.querySelector('[data-close]').onclick = () => m.remove();
+  m.querySelector('a').onclick = () => m.remove();
+  setTimeout(() => m?.remove(), 7000);
+}
+
+async function cartPage() {
+  setMeta('Cart', 'Your PRIME FUEL cart.');
+  app.innerHTML = `<section class="block page-top cart"><h1 class="page-title">Your cart</h1><div data-cart><div class="sk-line"></div><div class="sk-line short"></div></div></section>`;
+  const box = app.querySelector('[data-cart]');
+  const render = () => {
+    setCount(cart.count);
+    if (!cart.lines.length) {
+      box.innerHTML = `<div class="empty"><p>Your cart is empty.</p><a class="btn" href="#/shop">Start shopping</a></div>`;
+      return;
+    }
+    box.innerHTML = `
+      <ul class="lines">${cart.lines.map(l => `
+        <li class="line">
+          <div class="line-img">${l.image ? `<img src="${esc(l.image)}" alt="">` : ''}</div>
+          <div class="line-body">
+            <p class="line-name">${esc(l.name)}</p>
+            ${l.options ? `<p class="muted small">${esc(l.options)}</p>` : ''}
+            <p class="small">${esc(l.unit)}</p>
+            <div class="line-actions">
+              <div class="qty sm"><button data-dec="${l.id}" aria-label="Decrease">−</button><span>${l.quantity}</span><button data-inc="${l.id}" aria-label="Increase">+</button></div>
+              <button class="link" data-rm="${l.id}">Remove</button>
+            </div>
+          </div>
+          <p class="line-total">${esc(l.total)}</p>
+        </li>`).join('')}</ul>
+      <form class="coupon" data-coupon>
+        <label for="coupon">Discount code</label>
+        <div class="coupon-row"><input id="coupon" name="code" placeholder="e.g. FUEL" autocomplete="off" value="${esc(cart.coupon)}"><button class="btn btn-ghost" type="submit">Apply</button></div>
+      </form>
+      <div class="summary">
+        <p><span>Subtotal</span><span>${esc(cart.subtotal)}</span></p>
+        ${cart.discount ? `<p class="disc"><span>Discount</span><span>−${esc(cart.discount)}</span></p>` : ''}
+        ${cart.total ? `<p class="tot"><span>Estimated total</span><span>${esc(cart.total)}</span></p>` : ''}
+        <p class="muted small">Shipping and taxes are calculated at checkout. Free US shipping on orders over $40.</p>
+        <button class="btn btn-wide" data-checkout>Checkout securely</button>
+        <p class="form-msg" data-msg role="alert"></p>
+      </div>`;
+    const msg = box.querySelector('[data-msg]');
+    const run = async fn => { box.classList.add('busy'); try { cart = await fn(); render(); } catch (e) { msg.textContent = e.message; } box.classList.remove('busy'); };
+    box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { const l = cart.lines.find(x => x.id === b.dataset.inc); run(() => updateQuantity(l.id, l.quantity + 1)); });
+    box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const l = cart.lines.find(x => x.id === b.dataset.dec); run(() => l.quantity > 1 ? updateQuantity(l.id, l.quantity - 1) : removeLine(l.id)); });
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => run(() => removeLine(b.dataset.rm)));
+    box.querySelector('[data-coupon]').onsubmit = e => {
+      e.preventDefault();
+      const code = new FormData(e.currentTarget).get('code');
+      if (!String(code).trim()) return;
+      run(() => applyCoupon(String(code))).then(() => { if (!msg.textContent) toast('Code applied'); });
+    };
+    box.querySelector('[data-checkout]').onclick = async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Opening secure checkout…';
+      try { window.location.href = await checkoutUrl(BASE_URL); }
+      catch (err) { msg.textContent = err.message; b.disabled = false; b.textContent = 'Checkout securely'; }
+    };
+  };
+  try { cart = await fetchCart(); render(); }
+  catch (e) { console.error(e); box.innerHTML = errorBlock('We could not load your cart.'); }
+}
+
+function notFound(text = 'Page not found.') {
+  setMeta('Not found', '');
+  app.innerHTML = `<section class="block page-top"><div class="empty"><p>${esc(text)}</p><a class="btn" href="#/shop">Back to shop</a></div></section>`;
+}
+
+// ---------------------------------------------------------------- router
+function route() {
+  document.body.classList.remove('menu-open');
+  document.querySelector('.mini')?.remove();
+  const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean).map(decodeURIComponent);
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
+  window.scrollTo(0, 0);
+  if (!parts.length) return home();
+  if (parts[0] === 'shop') return shop(parts[1] || '');
+  if (parts[0] === 'product' && parts[1]) return product(parts[1]);
+  if (parts[0] === 'cart') return cartPage();
+  return notFound();
+}
+
+shell();
+window.addEventListener('hashchange', route);
+route();
+fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
