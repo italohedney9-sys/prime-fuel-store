@@ -2,14 +2,14 @@
 // The catalog, cart, coupons, shipping and checkout all stay in Wix (Catalog V3 + eCom Cart V2).
 // Request shapes follow Wix's headless storefront templates (wix/skills: headless-templates/storefront).
 
-const API = 'https://www.wixapis.com';
+import { API, img, money, summary, loadCatalog } from './catalog-core.js';
+import seed from './seed.json';
+export { img, money };
 const CLIENT_ID = import.meta.env.VITE_WIX_CLIENT_ID;
 export const WIX_STORES_APP_ID = '215238eb-22a5-4c36-9e7b-e7c08025e04e';
 const TOKEN_KEY = 'pf_wix_tokens_v3';
 
-const LIST_FIELDS = ['CURRENCY', 'MEDIA_ITEMS_INFO', 'MIN_PRICE_VARIANT', 'DISCOUNT_INFO'];
-const DETAIL_FIELDS = [...LIST_FIELDS, 'PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES', 'DIRECT_CATEGORIES_INFO'];
-const STORES_TREE = { appNamespace: '@wix/stores', treeKey: null };
+const DETAIL_FIELDS = ['CURRENCY', 'MEDIA_ITEMS_INFO', 'MIN_PRICE_VARIANT', 'DISCOUNT_INFO', 'PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES', 'DIRECT_CATEGORIES_INFO'];
 
 // ---------------------------------------------------------------- tokens
 // The visitor token IS the cart identity: mint anonymous once, then refresh (never re-mint per load).
@@ -76,66 +76,46 @@ async function wix(path, { method = 'POST', body, query } = {}, retried = false)
   return data;
 }
 
-// ---------------------------------------------------------------- images & money
-export function img(media, w = 600, h = 600) {
-  const url = typeof media === 'string' ? media : media?.image?.url || media?.url || media?.id || '';
-  const m = url.match(/static\.wixstatic\.com\/media\/([^/?#]+)/) || url.match(/^wix:image:\/\/v1\/([^/#]+)/) || url.match(/^([0-9a-f]{6}_[0-9a-f]{32}~mv2\.\w+)$/);
-  return m ? `https://static.wixstatic.com/media/${m[1]}/v1/fill/w_${w},h_${h},al_c,q_85/${m[1]}` : url;
-}
-
-export function money(amount, currency = 'USD') {
-  const n = Number(amount);
-  if (!Number.isFinite(n)) return '';
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(n);
-}
-
 // ---------------------------------------------------------------- catalog
-function summary(p) {
-  const min = p.actualPriceRange?.minValue, max = p.actualPriceRange?.maxValue;
-  const cmp = p.compareAtPriceRange?.minValue;
-  return {
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    image: img(p.media?.main, 600, 750),
-    hero: img(p.media?.main, 1600, 1600),
-    priceFrom: min?.amount != null && max?.amount != null && min.amount !== max.amount,
-    price: min?.formattedAmount || money(min?.amount, p.currency),
-    compareAt: cmp && Number(cmp.amount) > Number(min?.amount) ? cmp.formattedAmount || money(cmp.amount, p.currency) : '',
-    inStock: p.inventory?.availabilityStatus !== 'OUT_OF_STOCK',
-    ribbon: p.ribbon?.name || ''
-  };
+// The catalog is baked in at build time and kept fresh in the background, so the home and shop
+// pages paint instantly. Product pages, cart and checkout always read live from Wix.
+const CATALOG_KEY = 'pf_catalog_v1';
+const MAX_AGE = 10 * 60 * 1000;
+let catalog = (() => {
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(CATALOG_KEY) || 'null'); } catch { /* private mode */ }
+  return cached?.at > (seed?.at || 0) ? cached : seed;
+})();
+let refreshing = null;
+
+/** Re-reads the catalog from Wix (at most once per 10 minutes unless forced). Resolves true if it changed. */
+export function refreshCatalog(force = false) {
+  if (!force && catalog?.products?.length && Date.now() - catalog.at < MAX_AGE) return Promise.resolve(false);
+  refreshing ??= loadCatalog(wix).then(next => {
+    const changed = JSON.stringify([next.products, next.categories]) !== JSON.stringify([catalog?.products, catalog?.categories]);
+    catalog = next;
+    try { localStorage.setItem(CATALOG_KEY, JSON.stringify(next)); } catch { /* quota */ }
+    return changed;
+  }).finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+async function ready() {
+  if (!catalog?.products?.length) await refreshCatalog(true);
+  return catalog;
 }
 
 /** One page of visible products, optionally in a category. */
-export async function searchProducts({ categoryId = null, limit = 24, cursor = null, sort = null } = {}) {
-  const and = [{ visible: true }];
-  if (categoryId) and.push({ 'allCategoriesInfo.categories': { $matchItems: [{ id: categoryId }] } });
-  const search = cursor
-    ? { cursorPaging: { limit, cursor } }
-    : { filter: { $and: and }, cursorPaging: { limit }, ...(sort ? { sort: [sort] } : {}) };
-  const res = await wix('/stores/v3/products/search', { body: { fields: LIST_FIELDS, search } });
-  return {
-    products: (res.products || []).map(summary),
-    nextCursor: res.pagingMetadata?.hasNext ? res.pagingMetadata?.cursors?.next : null
-  };
+export async function searchProducts({ categoryId = null, limit = 24, cursor = null } = {}) {
+  const { products } = await ready();
+  const list = categoryId ? products.filter(p => p.cats?.includes(categoryId)) : products;
+  const from = Number(cursor) || 0;
+  return { products: list.slice(from, from + limit), nextCursor: from + limit < list.length ? String(from + limit) : null };
 }
 
-let categoriesPromise = null;
 /** Visible Stores categories (the "All Products" system category dropped). */
-export function fetchCategories() {
-  categoriesPromise ??= (async () => {
-    const [all, res] = await Promise.all([
-      wix('/stores/v3/all-products-category', { method: 'GET' }).catch(() => null),
-      wix('/categories/v1/categories/query', {
-        body: { treeReference: STORES_TREE, fields: ['DESCRIPTION'], query: { filter: { visible: true }, cursorPaging: { limit: 100 } } }
-      })
-    ]);
-    return (res.categories || [])
-      .filter(c => c.visible !== false && c.id !== all?.categoryId && c.slug !== 'all-products')
-      .map(c => ({ id: c.id, name: c.name, slug: c.slug, count: c.itemCounter ?? null, parentId: c.parentCategory?.id || null, description: c.description || '' }));
-  })().catch(e => { categoriesPromise = null; throw e; });
-  return categoriesPromise;
+export async function fetchCategories() {
+  return (await ready()).categories;
 }
 
 // Labels from the supplier import are cleaned up for buyers (the data in Wix is untouched).
@@ -166,8 +146,8 @@ export async function fetchProductBySlug(slug) {
   const res = await wix(`/stores/v3/products/slug/${encodeURIComponent(slug)}`, { method: 'GET', query: { fields: DETAIL_FIELDS } });
   const p = res.product;
   const base = summary(p);
-  const gallery = (p.media?.itemsInfo?.items || []).filter(m => m.image || m.mediaType === 'IMAGE').map(m => img(m, 1000, 1250));
-  if (!gallery.length && base.image) gallery.push(img(p.media?.main, 1000, 1250));
+  const gallery = (p.media?.itemsInfo?.items || []).filter(m => m.image || m.mediaType === 'IMAGE').map(m => img(m, 900, 1125, 78));
+  if (!gallery.length && base.image) gallery.push(img(p.media?.main, 900, 1125, 78));
   const options = (p.options || []).map(o => {
     const choices = (o.choicesSettings?.choices || []).filter(c => c.visible !== false);
     return {

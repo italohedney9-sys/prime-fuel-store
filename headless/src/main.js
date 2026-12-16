@@ -1,7 +1,7 @@
 import './style.css';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
-  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl
+  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog
 } from './wix.js';
 
 const app = document.querySelector('#app');
@@ -482,4 +482,9 @@ shell();
 window.addEventListener('hashchange', route);
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive: true });
 route();
+// Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
+refreshCatalog().then(changed => {
+  const onList = !location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop');
+  if (changed && onList && window.scrollY < 200) route();
+}).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
