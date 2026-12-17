@@ -12,7 +12,8 @@
     var SHORT = {"board": "foldable-9-in-1-push-up-board-for-home-gym", "stripes": "womens-striped-lines-sports-brown-leggings", "bands": "11-fitness-workout-bands-sports-gym", "gradient": "2021-sports-set-women-gradient-fitness-yoga-tracksuit-gym-jogging", "dial": "everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym", "jacket": "slim-fit-dry-fit-jacket-for-men-one-piece", "pure": "dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m"};
     var m, to = '/';
     var key = p.replace(/^\//, '').toLowerCase();
-    if (SHORT[key]) to = '/#/product/' + SHORT[key];
+    if (key === 'newyear' || key === 'new-year' || key === '2027') to = '/#/new-year';
+    else if (SHORT[key]) to = '/#/product/' + SHORT[key];
     else if ((m = p.match(/^\/product-page\/([^\/]+)/))) to = '/#/product/' + m[1];
     else if ((m = p.match(/^\/(?:category|shop)\/([^\/]+)/))) to = '/#/shop/' + (m[1] === 'all-products' ? '' : m[1]);
     else if (/^\/(?:shop|store|products?)$/.test(p)) to = '/#/shop';

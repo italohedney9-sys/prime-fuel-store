@@ -19,13 +19,24 @@ const NAV = [
 
 let cart = { lines: [], count: 0 };
 
+// New Year campaign (coupon NEWYEAR15 in Wix: 15% off, one per customer, Dec 26 2026 – Jan 31 2027, US Eastern).
+const PROMO = { code: 'NEWYEAR15', start: Date.parse('2026-12-26T05:00:00Z'), end: Date.parse('2027-02-01T05:00:00Z') };
+const promoLive = () => Date.now() >= PROMO.start && Date.now() < PROMO.end;
+const promoSoon = () => Date.now() < PROMO.start;
+const NEW_YEAR = {
+  gym: ['everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', 'gym-fitness-adjustable-count-hand-grip-set', 'luvas-treino-peso'],
+  fuel: ['dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m', 'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am', 'garrafa-aço-térmica']
+};
+
 // ---------------------------------------------------------------- layout
 function shell() {
   document.body.insertAdjacentHTML('afterbegin', `
-    <div class="announce" role="note">
+    <div class="announce" role="note">${promoLive() ? `
+      <a href="#/new-year">New Year Sale: 15% off with code <b>${PROMO.code}</b></a><span class="dot">•</span>
+      <span>Free US shipping over $40</span>` : `
       <span>Free US shipping over $40</span><span class="dot">•</span>
       <span>10% off your first order: code <b>FUEL</b></span><span class="dot hide-sm">•</span>
-      <span class="hide-sm">Secure checkout</span>
+      ${promoSoon() ? '<a class="hide-sm" href="#/new-year">New Year Sale starts Dec 26 →</a>' : '<span class="hide-sm">Secure checkout</span>'}`}
     </div>
     <header class="header">
       <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" data-menu>
@@ -34,6 +45,7 @@ function shell() {
       <a class="logo" href="#/" aria-label="PRIME FUEL home"><span class="logo-mark" aria-hidden="true"></span>PRIME FUEL</a>
       <nav class="nav" aria-label="Main">
         ${NAV.map(n => `<a href="#/shop${n.slug ? '/' + n.slug : ''}">${n.label}</a>`).join('')}
+        ${promoLive() || promoSoon() ? '<a class="nav-promo" href="#/new-year">New Year</a>' : ''}
       </nav>
       <a class="icon-btn cart-btn" href="#/cart" aria-label="Cart">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0"/></svg>
@@ -112,6 +124,7 @@ async function home() {
       <a class="scroll-cue" href="#essentials" aria-label="Scroll to products" data-cue><span></span></a>
     </section>
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $40</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
+    ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year"><span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
     <section class="block" id="essentials">
       <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
       <div class="grid" data-essentials>${skeleton(4)}</div>
@@ -463,6 +476,50 @@ function notFound(text = 'Page not found.') {
   app.innerHTML = `<section class="block page-top"><div class="empty"><p>${esc(text)}</p><a class="btn" href="#/shop">Back to shop</a></div></section>`;
 }
 
+async function newYear() {
+  setMeta('New Year, New Standard', 'Start 2027 strong: home gym gear, supplements and training apparel. 15% off with code NEWYEAR15, Dec 26 – Jan 31. Free US shipping over $40.');
+  const live = promoLive(), soon = promoSoon();
+  const offer = live
+    ? `<p class="ny-code">Use code <b>${PROMO.code}</b> at checkout for <b>15% off</b> your order. Ends January 31.</p>`
+    : soon
+      ? `<p class="ny-code">The New Year Sale starts <b>December 26</b>: 15% off with code <b>${PROMO.code}</b>. First order today? Code <b>FUEL</b> gives you 10% off now.</p>`
+      : `<p class="ny-code">First order? Code <b>FUEL</b> gives you 10% off.</p>`;
+  app.innerHTML = `
+    <section class="ny-hero">
+      <div class="grain" aria-hidden="true"></div>
+      <p class="eyebrow reveal-line" style="--d:.1s">The 2027 reset</p>
+      <h1 class="cine-title"><span class="reveal-line" style="--d:.25s">NEW YEAR.</span><span class="reveal-line" style="--d:.45s">NEW <em>STANDARD.</em></span></h1>
+      <p class="lead reveal-line" style="--d:.65s">No gym membership, no excuses. Everything you need to train at home, fuel the plan and look the part.</p>
+      <div class="reveal-line" style="--d:.8s">${offer}</div>
+      <a class="btn reveal-line" style="--d:.95s" href="#ny-gym">Build your home gym</a>
+    </section>
+    <section class="block" id="ny-gym"><div class="block-head reveal"><h2>Build your home gym</h2><a href="#/shop/accessories">All equipment</a></div><div class="grid" data-ny="gym">${skeleton(4)}</div></section>
+    <section class="block"><div class="block-head reveal"><h2>Fuel the plan</h2></div><div class="grid" data-ny="fuel">${skeleton(3)}</div></section>
+    <section class="block"><div class="block-head reveal"><h2>Train in style</h2><a href="#/shop/the-essentials">The Essentials</a></div><div class="grid" data-ny="wear">${skeleton(4)}</div></section>
+    <ul class="trust reveal">
+      <li><b>Free shipping</b> on US orders over $40</li>
+      <li><b>${live ? '15% off' : '10% off'}</b> ${live ? `with code ${PROMO.code}` : 'your first order: code FUEL'}</li>
+      <li><b>Secure checkout</b> powered by Wix</li>
+    </ul>`;
+  observeReveals();
+  try {
+    const { products } = await searchProducts({ limit: 500 });
+    const bySlug = new Map(products.map(p => [p.slug, p]));
+    const pick = list => list.map(s => bySlug.get(s)).filter(Boolean);
+    const cats = await fetchCategories();
+    const ess = cats.find(c => c.slug === 'the-essentials');
+    const wear = ess ? (await searchProducts({ categoryId: ess.id, limit: 8 })).products : [];
+    const fill = (key, items) => { const el = app.querySelector(`[data-ny="${key}"]`); if (el) el.innerHTML = items.map(card).join('') || '<p class="muted">Coming soon.</p>'; };
+    fill('gym', pick(NEW_YEAR.gym));
+    fill('fuel', pick(NEW_YEAR.fuel));
+    fill('wear', wear.filter(p => !NEW_YEAR.gym.includes(p.slug)).slice(0, 8));
+    observeReveals();
+  } catch (e) {
+    console.error(e);
+    app.querySelector('[data-ny="gym"]').outerHTML = errorBlock('We could not load the products right now.');
+  }
+}
+
 // ---------------------------------------------------------------- router
 function route() {
   document.body.classList.remove('menu-open');
@@ -475,6 +532,7 @@ function route() {
   if (parts[0] === 'shop') return shop(parts[1] || '');
   if (parts[0] === 'product' && parts[1]) return product(parts[1]);
   if (parts[0] === 'cart') return cartPage();
+  if (parts[0] === 'new-year') return newYear();
   return notFound();
 }
 
