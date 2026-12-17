@@ -491,7 +491,7 @@ async function newYear() {
       <h1 class="cine-title"><span class="reveal-line" style="--d:.25s">NEW YEAR.</span><span class="reveal-line" style="--d:.45s">NEW <em>STANDARD.</em></span></h1>
       <p class="lead reveal-line" style="--d:.65s">No gym membership, no excuses. Everything you need to train at home, fuel the plan and look the part.</p>
       <div class="reveal-line" style="--d:.8s">${offer}</div>
-      <a class="btn reveal-line" style="--d:.95s" href="#ny-gym">Build your home gym</a>
+      <button type="button" class="btn reveal-line" style="--d:.95s" data-ny-jump>Build your home gym</button>
     </section>
     <section class="block" id="ny-gym"><div class="block-head reveal"><h2>Build your home gym</h2><a href="#/shop/accessories">All equipment</a></div><div class="grid" data-ny="gym">${skeleton(4)}</div></section>
     <section class="block"><div class="block-head reveal"><h2>Fuel the plan</h2></div><div class="grid" data-ny="fuel">${skeleton(3)}</div></section>
@@ -501,6 +501,7 @@ async function newYear() {
       <li><b>${live ? '15% off' : '10% off'}</b> ${live ? `with code ${PROMO.code}` : 'your first order: code FUEL'}</li>
       <li><b>Secure checkout</b> powered by Wix</li>
     </ul>`;
+  app.querySelector('[data-ny-jump]').addEventListener('click', () => document.getElementById('ny-gym').scrollIntoView({ behavior: 'smooth' }));
   observeReveals();
   try {
     const { products } = await searchProducts({ limit: 500 });
