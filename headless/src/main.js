@@ -45,7 +45,7 @@ function shell() {
       <div class="footer-brand"><span class="logo-mark" aria-hidden="true"></span>PRIME FUEL <small>BUILT FOR MORE</small></div>
       <div class="footer-cols">
         <div><h4>Shop</h4>${NAV.map(n => `<a href="#/shop${n.slug ? '/' + n.slug : ''}">${n.label}</a>`).join('')}</div>
-        <div><h4>Help</h4><a href="https://www.primefuelstore.net/contact">Contact</a><a href="https://www.primefuelstore.net/about-us">About us</a></div>
+        <div><h4>Help</h4><a href="https://checkout.primefuelstore.net/contact">Contact</a><a href="https://checkout.primefuelstore.net/about-us">About us</a></div>
         <div><h4>Checkout</h4><p>Payments are processed on our secure Wix checkout. Shipping and taxes are calculated there.</p></div>
       </div>
       <p class="copy">© ${new Date().getFullYear()} PRIME FUEL</p>
@@ -295,7 +295,7 @@ async function product(slug) {
         </div>
         <p class="form-msg" data-msg role="alert"></p>
         ${p.description ? `<div class="desc"><h2>Details</h2><p>${esc(p.description).replace(/\n/g, '<br>')}</p></div>` : ''}
-        <ul class="pdp-trust"><li>Secure checkout</li><li>Shipping calculated at checkout</li><li>Questions? <a href="https://www.primefuelstore.net/contact">Contact us</a></li></ul>
+        <ul class="pdp-trust"><li>Secure checkout</li><li>Shipping calculated at checkout</li><li>Questions? <a href="https://checkout.primefuelstore.net/contact">Contact us</a></li></ul>
       </div>
     </section>
     <div class="sticky-buy"><span data-sticky-price>${esc(p.price)}</span><button class="btn" data-add2 ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button></div>

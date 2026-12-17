@@ -17,6 +17,6 @@ function heroPreload() {
 }
 
 export default defineConfig({
-  base: '/Prime-fuel-preview/',
+  base: '/',
   plugins: [heroPreload()],
 })
