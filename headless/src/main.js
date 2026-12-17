@@ -28,6 +28,21 @@ const NEW_YEAR = {
   fuel: ['dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m', 'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am', 'garrafa-aço-térmica']
 };
 
+
+// Products featured in our TikTok videos (newest first). Linked from the TikTok bio: primefuelstore.net/picks
+const TIKTOK_PICKS = [
+  'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym',
+  '4081447-iron-ic-casual-outdoor-gym-yoga-running-mens-athletic-pants',
+  'dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m',
+  'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am',
+  'slim-fit-dry-fit-jacket-for-men-one-piece',
+  'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym',
+  '2021-sports-set-women-gradient-fitness-yoga-tracksuit-gym-jogging',
+  '11-fitness-workout-bands-sports-gym',
+  'womens-striped-lines-sports-brown-leggings',
+  'foldable-9-in-1-push-up-board-for-home-gym'
+];
+
 // ---------------------------------------------------------------- layout
 function shell() {
   document.body.insertAdjacentHTML('afterbegin', `
@@ -526,6 +541,38 @@ async function newYear() {
   }
 }
 
+async function tiktokPicks() {
+  setMeta('As seen on TikTok', 'Every product from our TikTok videos in one place. Free US shipping over $40 and 10% off your first order with code FUEL.');
+  const live = promoLive();
+  const code = live ? PROMO.code : 'FUEL';
+  app.innerHTML = `
+    <section class="picks-hero page-top">
+      <p class="eyebrow">@primefuelshop</p>
+      <h1>As seen on TikTok</h1>
+      <p class="lead">Every product from our videos, in one place. Tap one to see sizes, colors and price.</p>
+      <div class="picks-code">
+        <span>${live ? '15% off' : '10% off your first order'} · code <b>${code}</b></span>
+        <button type="button" class="btn" data-copy="${code}">Copy code</button>
+      </div>
+      <p class="muted small">Free US shipping over $40 · US delivery in about 7 days · 7-day returns</p>
+    </section>
+    <section class="block"><div class="grid" data-picks>${skeleton(6)}</div></section>`;
+  app.querySelector('[data-copy]').addEventListener('click', e => {
+    const b = e.currentTarget;
+    try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied ✓'; } catch { b.textContent = b.dataset.copy; }
+  });
+  try {
+    const { products } = await searchProducts({ limit: 500 });
+    const bySlug = new Map(products.map(p => [p.slug, p]));
+    const items = TIKTOK_PICKS.map(s => bySlug.get(s)).filter(Boolean);
+    app.querySelector('[data-picks]').innerHTML = items.map(card).join('') || '<p class="muted">Coming soon.</p>';
+    observeReveals();
+  } catch (e) {
+    console.error(e);
+    app.querySelector('[data-picks]').outerHTML = errorBlock('We could not load the products right now.');
+  }
+}
+
 function shippingReturns() {
   setMeta('Shipping & Returns', 'PRIME FUEL ships to the United States. Delivery in about 7 days, free shipping over $40 and 7-day returns.');
   app.innerHTML = `
@@ -562,6 +609,7 @@ function route() {
   if (parts[0] === 'product' && parts[1]) return product(parts[1]);
   if (parts[0] === 'cart') return cartPage();
   if (parts[0] === 'new-year') return newYear();
+  if (parts[0] === 'picks' || parts[0] === 'tiktok') return tiktokPicks();
   if (parts[0] === 'shipping-returns') return shippingReturns();
   return notFound();
 }

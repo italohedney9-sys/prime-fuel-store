@@ -13,6 +13,7 @@
     var m, to = '/';
     var key = p.replace(/^\//, '').toLowerCase();
     if (/^(shipping|returns|shipping-returns|shipping-policy|refund-policy|return-policy)$/.test(key)) to = '/#/shipping-returns';
+    else if (key === 'picks' || key === 'tiktok' || key === 'shop-tiktok') to = '/#/picks';
     else if (key === 'newyear' || key === 'new-year' || key === '2027') to = '/#/new-year';
     else if (SHORT[key]) to = '/#/product/' + SHORT[key];
     else if ((m = p.match(/^\/product-page\/([^\/]+)/))) to = '/#/product/' + m[1];
