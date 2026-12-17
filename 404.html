@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PRIME FUEL</title>
+<meta name="robots" content="noindex">
+<script>
+  // Old Wix-style links (from TikTok, Google, bookmarks) keep working on the new storefront.
+  (function () {
+    var p = location.pathname.replace(/\/+$/, '');
+    var m, to = '/';
+    if ((m = p.match(/^\/product-page\/([^\/]+)/))) to = '/#/product/' + m[1];
+    else if ((m = p.match(/^\/(?:category|shop)\/([^\/]+)/))) to = '/#/shop/' + (m[1] === 'all-products' ? '' : m[1]);
+    else if (/^\/(?:shop|store|products?)$/.test(p)) to = '/#/shop';
+    else if (/^\/cart(-page)?$/.test(p)) to = '/#/cart';
+    else if ((m = p.match(/^\/(contact|about-us|blank-\w+|policies?.*|terms.*|privacy.*|refund.*|shipping.*)$/))) to = 'https://checkout.primefuelstore.net/' + m[1];
+    location.replace(to + location.search);
+  })();
+</script>
+</head>
+<body style="background:#0a0a0a;color:#fff;font-family:sans-serif"><a href="/" style="color:#c6ff00">PRIME FUEL</a></body>
+</html>
