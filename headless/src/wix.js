@@ -301,3 +301,11 @@ export async function checkoutUrl(returnUrl) {
   if (!url) throw new Error("Checkout couldn't start. Please try again.");
   return url;
 }
+
+// ---------------------------------------------------------------- email signup (Wix Forms → subscribed contact)
+const SIGNUP_FORM_ID = '047a8ef6-ff0f-4d92-8b20-99b1100edf22';
+export async function submitSignup(email) {
+  return wix('/form-submission-service/v4/submissions', {
+    body: { submission: { formId: SIGNUP_FORM_ID, submissions: { email_pf01: email, subscribe_pf01: true } } }
+  });
+}

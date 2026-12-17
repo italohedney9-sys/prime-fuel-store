@@ -299,3 +299,17 @@ body.on-home .nav a { color: #e9e9e9; }
 .picks-hero h1{font-size:clamp(2rem,7vw,3.4rem);margin:.2em 0}
 .picks-code{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px auto 10px;padding:14px 16px;border:1px solid #C6FF00;border-radius:12px;max-width:460px}
 .picks-code b{color:#C6FF00;letter-spacing:.06em}
+
+/* Email signup popup */
+.signup{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+.signup.open{opacity:1}
+.signup-card{position:relative;width:100%;max-width:440px;background:#0f0f0f;border:1px solid #2a2a2a;border-top:3px solid #C6FF00;border-radius:16px 16px 0 0;padding:28px 22px 22px;text-align:center;transform:translateY(24px);transition:transform .25s}
+.signup.open .signup-card{transform:none}
+.signup-card h2{margin:.25em 0 .3em;font-size:1.6rem}
+.signup-form{display:flex;flex-direction:column;gap:10px;margin:16px 0 8px}
+.signup-form input{padding:14px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;font-size:16px}
+.signup-x{position:absolute;top:8px;right:12px;background:none;border:0;color:#aaa;font-size:28px;line-height:1;cursor:pointer;padding:6px}
+.signup-err{color:#ff6b6b;margin:4px 0}
+.signup-code{color:#C6FF00;letter-spacing:.08em}
+.signup-card .btn{width:100%;margin-top:8px}
+@media (min-width:700px){.signup{align-items:center}.signup-card{border-radius:16px}}

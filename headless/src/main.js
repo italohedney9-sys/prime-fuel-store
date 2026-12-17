@@ -1,7 +1,7 @@
 import './style.css';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
-  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog
+  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog, submitSignup
 } from './wix.js';
 
 const app = document.querySelector('#app');
@@ -596,6 +596,86 @@ function shippingReturns() {
     </section>`;
 }
 
+
+// ---------------------------------------------------------------- email signup popup
+// Shows once per visitor (after 10 s or half a page of scrolling), never on the cart. Dismiss = hidden for 7 days.
+const SIGNUP_KEY = 'pf_signup_v1';
+function signupState() { try { return JSON.parse(localStorage.getItem(SIGNUP_KEY) || 'null'); } catch { return null; } }
+function setSignupState(v) { try { localStorage.setItem(SIGNUP_KEY, JSON.stringify(v)); } catch { /* private mode */ } }
+function signupAllowed() {
+  const st = signupState();
+  if (st?.done) return false;
+  if (st?.dismissed && Date.now() - st.dismissed < 7 * 864e5) return false;
+  return !location.hash.startsWith('#/cart') && !document.querySelector('.signup');
+}
+function openSignup() {
+  if (!signupAllowed()) return;
+  const el = document.createElement('div');
+  el.className = 'signup';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'signup-title');
+  el.innerHTML = `
+    <div class="signup-card">
+      <button type="button" class="signup-x" aria-label="Close" data-close>×</button>
+      <p class="eyebrow">BUILT FOR MORE</p>
+      <h2 id="signup-title">Get 10% off your first order</h2>
+      <p class="muted">Join the list for new drops and member-only deals.</p>
+      <form class="signup-form" novalidate>
+        <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required aria-label="Email">
+        <button class="btn" type="submit">Get my 10% off</button>
+      </form>
+      <p class="signup-err" role="alert" hidden></p>
+      <p class="small muted">By signing up you agree to receive marketing emails from PRIME FUEL. Unsubscribe anytime.</p>
+    </div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('open'));
+  const close = () => { el.classList.remove('open'); setTimeout(() => el.remove(), 250); };
+  el.addEventListener('click', e => {
+    if (e.target === el || e.target.closest('[data-close]')) {
+      if (!signupState()?.done) setSignupState({ dismissed: Date.now() });
+      close();
+    }
+  });
+  const form = el.querySelector('form');
+  const err = el.querySelector('.signup-err');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter a valid email.'; err.hidden = false; return; }
+    const btn = form.querySelector('button');
+    btn.disabled = true; btn.textContent = 'Sending…'; err.hidden = true;
+    try {
+      await submitSignup(email);
+      setSignupState({ done: Date.now() });
+      el.querySelector('.signup-card').innerHTML = `
+        <button type="button" class="signup-x" aria-label="Close" data-close>×</button>
+        <p class="eyebrow">You're in</p>
+        <h2>Your code: <span class="signup-code">FUEL</span></h2>
+        <p class="muted">10% off your first order. Enter it in your cart.</p>
+        <button type="button" class="btn" data-copy>Copy code</button>
+        <button type="button" class="btn btn-ghost" data-close>Keep shopping</button>`;
+      el.querySelector('[data-copy]').addEventListener('click', ev => {
+        try { navigator.clipboard.writeText('FUEL'); ev.currentTarget.textContent = 'Copied ✓'; } catch { /* ignore */ }
+      });
+    } catch (x) {
+      console.error(x);
+      btn.disabled = false; btn.textContent = 'Get my 10% off';
+      err.textContent = 'Something went wrong. Please try again.'; err.hidden = false;
+    }
+  });
+}
+function scheduleSignup() {
+  if (!signupAllowed()) return;
+  const timer = setTimeout(openSignup, 10000);
+  const onScroll = () => {
+    if (window.scrollY > document.body.scrollHeight * 0.5 - window.innerHeight) {
+      clearTimeout(timer); window.removeEventListener('scroll', onScroll); openSignup();
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
 // ---------------------------------------------------------------- router
 function route() {
   document.body.classList.remove('menu-open');
@@ -624,3 +704,4 @@ refreshCatalog().then(changed => {
   if (changed && onList && window.scrollY < 200) route();
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
+scheduleSignup();
