@@ -14,7 +14,7 @@
     else if (/^\/(?:shop|store|products?)$/.test(p)) to = '/#/shop';
     else if (/^\/cart(-page)?$/.test(p)) to = '/#/cart';
     else if ((m = p.match(/^\/(contact|about-us|blank-\w+|policies?.*|terms.*|privacy.*|refund.*|shipping.*)$/))) to = 'https://checkout.primefuelstore.net/' + m[1];
-    location.replace(to + location.search);
+    location.replace(to.charAt(0) === '/' ? '/' + location.search + to.slice(1) : to + location.search);
   })();
 </script>
 </head>

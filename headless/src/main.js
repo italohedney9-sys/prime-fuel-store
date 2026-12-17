@@ -467,7 +467,7 @@ function notFound(text = 'Page not found.') {
 function route() {
   document.body.classList.remove('menu-open');
   document.querySelector('.mini')?.remove();
-  const parts = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
   document.body.classList.toggle('on-home', !parts.length);
