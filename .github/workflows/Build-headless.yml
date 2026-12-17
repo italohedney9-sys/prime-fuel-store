@@ -13,6 +13,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout main repository
@@ -48,6 +50,19 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "Deploy Prime Fuel preview"
             git push origin main
+          fi
+
+      - name: Publish to www.primefuelstore.net (repo root)
+        run: |
+          rm -rf assets
+          cp -a headless/dist/assets assets
+          cp headless/dist/index.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html assets
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish storefront"
+            git push origin HEAD:main
           fi
 
       - name: Upload build artifact
