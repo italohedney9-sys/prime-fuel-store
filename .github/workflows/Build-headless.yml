@@ -8,7 +8,13 @@ on:
     paths:
       - 'headless/**'
       - '.github/workflows/Build-headless.yml'
+  schedule:
+    - cron: '41 8 * * *'   # daily at 05:41 Brasilia: refresh prices, stock and product pages from Wix
   workflow_dispatch:
+
+concurrency:
+  group: publish-storefront
+  cancel-in-progress: false
 
 jobs:
   build:
