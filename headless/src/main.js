@@ -89,6 +89,16 @@ function setCount(n) {
   el.hidden = !n;
 }
 
+// Every product has its own page, /product/<slug>/ (written by scripts/pages.mjs). The old #/product/<slug> links still work.
+const productPath = slug => `/product/${encodeURIComponent(slug)}/`;
+const PAGE_SLUG = (() => { const m = location.pathname.match(/^\/product\/([^/]+)\/?(?:index\.html)?$/); try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; } })();
+
+function setCanonical(path) {
+  let el = document.querySelector('link[rel="canonical"]');
+  if (!el) { el = document.createElement('link'); el.rel = 'canonical'; document.head.append(el); }
+  el.href = `https://www.primefuelstore.net${path}`;
+}
+
 function setMeta(title, description) {
   document.title = title ? `${title} | PRIME FUEL` : 'PRIME FUEL | Performance gear built for more';
   document.querySelector('meta[name="description"]').setAttribute('content',
@@ -107,7 +117,7 @@ function toast(msg, ok = true) {
 const skeleton = n => Array.from({ length: n }, () => '<div class="card skeleton"><div class="card-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
 
 function card(p) {
-  return `<a class="card" href="#/product/${encodeURIComponent(p.slug)}">
+  return `<a class="card" href="${productPath(p.slug)}">
     <div class="card-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : '<span class="no-img">PRIME FUEL</span>'}
       ${!p.inStock ? '<span class="badge out">Sold out</span>' : p.compareAt ? '<span class="badge">Sale</span>' : ''}</div>
     <h3>${esc(p.name)}</h3>
@@ -185,7 +195,7 @@ async function home() {
           <p class="eyebrow">Featured</p>
           <h2>${esc(star.name)}</h2>
           <p class="pdp-price">${star.priceFrom ? 'From ' : ''}${esc(star.price)}</p>
-          <a class="btn" href="#/product/${encodeURIComponent(star.slug)}">Shop now</a>
+          <a class="btn" href="${productPath(star.slug)}">Shop now</a>
         </div>`;
     }
     const allEl = app.querySelector('[data-all]');
@@ -298,10 +308,12 @@ function optionHtml(o) {
 }
 
 async function product(slug) {
-  app.innerHTML = `<section class="pdp page-top"><div class="pdp-gallery skeleton"><div class="card-img"></div></div><div class="pdp-info"><div class="sk-line"></div><div class="sk-line short"></div></div></section>`;
+  const prebuilt = app.dataset.static === slug;
+  if (!prebuilt) app.innerHTML = `<section class="pdp page-top"><div class="pdp-gallery skeleton"><div class="card-img"></div></div><div class="pdp-info"><div class="sk-line"></div><div class="sk-line short"></div></div></section>`;
   let p;
   try { p = await fetchProductBySlug(slug); }
-  catch (e) { if (e.status === 404) { notFound('This product is no longer available.'); return; } console.error(e); app.innerHTML = errorBlock('We could not load this product.'); return; }
+  catch (e) { if (e.status === 404) { notFound('This product is no longer available.'); return; } console.error(e); if (prebuilt) toast('We could not load the buying options. Please refresh the page.', false); else app.innerHTML = errorBlock('We could not load this product.'); return; }
+  delete app.dataset.static;
   setMeta(p.name, (p.description || `${p.name} at PRIME FUEL.`).slice(0, 155));
 
   const selected = {};
@@ -612,7 +624,7 @@ function signupAllowed() {
   const st = signupState();
   if (st?.done) return false;
   if (st?.dismissed && Date.now() - st.dismissed < 7 * 864e5) return false;
-  return !location.hash.startsWith('#/cart') && !document.querySelector('.signup');
+  return !location.hash.startsWith('#/cart') && !document.querySelector('.signup, .mini'); // never over the "Added to cart" box
 }
 function openSignup() {
   if (!signupAllowed()) return;
@@ -741,9 +753,12 @@ new MutationObserver(() => {
 
 // ---------------------------------------------------------------- router
 function route() {
+  // On a product page every other section lives on the home document.
+  if (PAGE_SLUG && location.hash.startsWith('#/')) { location.replace(`/${location.search}${location.hash}`); return; }
   document.body.classList.remove('menu-open');
   document.querySelector('.mini')?.remove();
-  const parts = (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
+  setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : '/');
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
   document.body.classList.toggle('on-home', !parts.length);
@@ -763,7 +778,7 @@ window.addEventListener('scroll', () => document.body.classList.toggle('scrolled
 route();
 // Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
 refreshCatalog().then(changed => {
-  const onList = !location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop');
+  const onList = !PAGE_SLUG && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
   if (changed && onList && window.scrollY < 200) route();
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});

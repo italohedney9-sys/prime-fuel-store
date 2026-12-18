@@ -42,6 +42,7 @@ jobs:
 
       - name: Deploy to preview repository
         run: |
+          rm -rf preview/product
           cp -a headless/dist/. preview/
           cd preview
           git config user.name "github-actions[bot]"
@@ -54,12 +55,14 @@ jobs:
 
       - name: Publish to www.primefuelstore.net (repo root)
         run: |
-          rm -rf assets
+          rm -rf assets product
           cp -a headless/dist/assets assets
           cp headless/dist/index.html index.html
+          cp -a headless/dist/product product
+          cp headless/dist/sitemap.xml headless/dist/robots.txt .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html assets
+          git add -A index.html assets product sitemap.xml robots.txt
           if ! git diff --cached --quiet; then
             git commit -m "Publish storefront"
             git push origin HEAD:main
