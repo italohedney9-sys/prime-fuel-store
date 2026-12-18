@@ -309,3 +309,20 @@ export async function submitSignup(email) {
     body: { submission: { formId: SIGNUP_FORM_ID, submissions: { email_pf01: email, subscribe_pf01: true } } }
   });
 }
+
+// ---------------------------------------------------------------- reviews (Wix Reviews: real buyers only, collected by review-request email)
+export async function fetchReviews(productId) {
+  const res = await wix('/reviews/v1/reviews/query', {
+    body: { query: { filter: { namespace: 'stores', entityId: productId }, paging: { limit: 20 } } }
+  });
+  const reviews = (res.reviews || []).map(r => ({
+    rating: r.content?.rating || 0,
+    title: r.content?.title || '',
+    body: r.content?.body || '',
+    name: r.author?.authorName || 'Customer',
+    date: r.reviewDate || r.createdDate,
+    verified: !!r.verified
+  })).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  return { reviews, avg, total: res.metadata?.total ?? reviews.length };
+}

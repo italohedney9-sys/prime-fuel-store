@@ -1,7 +1,7 @@
 import './style.css';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
-  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog, submitSignup
+  fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog, submitSignup, fetchReviews
 } from './wix.js';
 
 const app = document.querySelector('#app');
@@ -315,6 +315,7 @@ async function product(slug) {
       </div>
       <div class="pdp-info">
         <h1>${esc(p.name)}</h1>
+        <button type="button" class="pdp-stars" data-stars hidden></button>
         <p class="pdp-price" data-price>${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
         <p class="ship-note">Free US shipping over $40 · 10% off your first order with code <b>FUEL</b></p>
         ${p.options.map(optionHtml).join('')}
@@ -333,9 +334,11 @@ async function product(slug) {
       </div>
     </section>
     <div class="sticky-buy"><span data-sticky-price>${esc(p.price)}</span><button class="btn" data-add2 ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button></div>
+    <section class="block reviews" id="reviews" data-reviews><div class="block-head"><h2>Customer reviews</h2></div><p class="rv-empty">Loading reviews…</p></section>
     ${KIT_RULE_SLUGS.has(slug) ? kitHtml() : ''}
     <section class="block"><div class="block-head"><h2>You may also like</h2></div><div class="grid" data-related>${skeleton(4)}</div></section>`;
 
+  loadReviews(p.id);
   const mainImg = app.querySelector('[data-main]');
   app.querySelectorAll('[data-thumb]').forEach(b => b.addEventListener('click', () => {
     mainImg.src = b.dataset.thumb;
@@ -765,3 +768,27 @@ refreshCatalog().then(changed => {
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
 scheduleSignup();
+
+// ---------------------------------------------------------------- reviews (real, verified buyers only — never seeded)
+const starsHtml = n => `<span class="rv-stars" aria-label="${n.toFixed(1)} out of 5 stars">${[1, 2, 3, 4, 5].map(i => `<i class="${n >= i - 0.25 ? 'on' : n >= i - 0.75 ? 'half' : ''}">★</i>`).join('')}</span>`;
+async function loadReviews(productId) {
+  const box = app.querySelector('[data-reviews]');
+  if (!box || !productId) return;
+  let data;
+  try { data = await fetchReviews(productId); } catch (e) { console.warn(e); data = { reviews: [], avg: 0, total: 0 }; }
+  if (!box.isConnected) return;
+  const head = `<div class="block-head"><h2>Customer reviews</h2></div>`;
+  if (!data.reviews.length) {
+    box.innerHTML = `${head}<p class="rv-empty">No reviews yet. Reviews here come only from customers who bought this item: we email a review link after delivery.</p>`;
+    return;
+  }
+  const stars = app.querySelector('[data-stars]');
+  if (stars) { stars.innerHTML = `${starsHtml(data.avg)} <span>${data.avg.toFixed(1)} (${data.total} review${data.total === 1 ? '' : 's'})</span>`; stars.hidden = false; stars.onclick = () => box.scrollIntoView({ behavior: 'smooth' }); }
+  box.innerHTML = `${head}
+    <p class="rv-sum">${starsHtml(data.avg)} <b>${data.avg.toFixed(1)} out of 5</b> · ${data.total} review${data.total === 1 ? '' : 's'}</p>
+    <ul class="rv-list">${data.reviews.map(r => `<li>
+      <p class="rv-top">${starsHtml(r.rating)} <b>${esc(r.name)}</b>${r.verified ? ' <span class="rv-ver">Verified buyer</span>' : ''}${r.date ? ` <time>${esc(new Date(r.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</time>` : ''}</p>
+      ${r.title ? `<p class="rv-title">${esc(r.title)}</p>` : ''}
+      ${r.body ? `<p>${esc(r.body).replace(/\n/g, '<br>')}</p>` : ''}
+    </li>`).join('')}</ul>`;
+}
