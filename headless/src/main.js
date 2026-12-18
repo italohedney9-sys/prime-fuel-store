@@ -144,6 +144,7 @@ async function home() {
       <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
       <div class="grid" data-essentials>${skeleton(4)}</div>
     </section>
+    ${kitHtml()}
     <section class="spotlight reveal" data-spotlight hidden></section>
     <section class="block">
       <div class="block-head reveal"><h2>Shop by category</h2></div>
@@ -332,6 +333,7 @@ async function product(slug) {
       </div>
     </section>
     <div class="sticky-buy"><span data-sticky-price>${esc(p.price)}</span><button class="btn" data-add2 ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button></div>
+    ${KIT_RULE_SLUGS.has(slug) ? kitHtml() : ''}
     <section class="block"><div class="block-head"><h2>You may also like</h2></div><div class="grid" data-related>${skeleton(4)}</div></section>`;
 
   const mainImg = app.querySelector('[data-main]');
@@ -513,6 +515,7 @@ async function newYear() {
       <div class="reveal-line" style="--d:.8s">${offer}</div>
       <button type="button" class="btn reveal-line" style="--d:.95s" data-ny-jump>Build your home gym</button>
     </section>
+    ${kitHtml()}
     <section class="block" id="ny-gym"><div class="block-head reveal"><h2>Build your home gym</h2><a href="#/shop/accessories">All equipment</a></div><div class="grid" data-ny="gym">${skeleton(4)}</div></section>
     <section class="block"><div class="block-head reveal"><h2>Fuel the plan</h2></div><div class="grid" data-ny="fuel">${skeleton(3)}</div></section>
     <section class="block"><div class="block-head reveal"><h2>Train in style</h2><a href="#/shop/the-essentials">The Essentials</a></div><div class="grid" data-ny="wear">${skeleton(4)}</div></section>
@@ -675,6 +678,63 @@ function scheduleSignup() {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
 }
+
+// ---------------------------------------------------------------- Home Gym Starter Kit (Wix rule: 15% off 3+ home-gym items)
+const KIT = [
+  { slug: 'foldable-9-in-1-push-up-board-for-home-gym', name: '9-in-1 Push-Up Board' },
+  { slug: '11-fitness-workout-bands-sports-gym', name: '11-Piece Resistance Bands' },
+  { slug: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', name: 'Ab Wheel Set' }
+];
+const KIT_RULE_SLUGS = new Set([...KIT.map(k => k.slug), '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'gym-fitness-adjustable-count-hand-grip-set', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym']);
+const priceNum = s => Number(String(s || '').replace(/[^0-9.]/g, '')) || 0;
+
+function kitHtml() {
+  return `<section class="kit reveal" data-kit>
+    <div class="kit-copy">
+      <p class="eyebrow">Bundle &amp; save 15%</p>
+      <h2>Home Gym Starter Kit</h2>
+      <p>Push-up board, 11-piece resistance bands and ab wheel: a full-body routine that fits under the couch. <b>15% off is applied automatically</b> when you buy any 3 home-gym items. Free US shipping.</p>
+      <ul class="kit-list">${KIT.map(k => `<li>${k.name}</li>`).join('')}</ul>
+      <p class="kit-price" data-kit-price></p>
+      <button type="button" class="btn" data-kit-add>Add the kit to cart</button>
+      <p class="form-msg" data-kit-msg role="status"></p>
+    </div>
+    <div class="kit-imgs" data-kit-imgs></div>
+  </section>`;
+}
+
+async function wireKit(root) {
+  const el = root.querySelector('[data-kit]'); if (!el) return;
+  el.querySelector('[data-kit-add]').addEventListener('click', async e => {
+    const btn = e.currentTarget, msg = el.querySelector('[data-kit-msg]');
+    btn.disabled = true; btn.textContent = 'Adding the kit…'; msg.textContent = '';
+    try {
+      for (const k of KIT) {
+        const p = await fetchProductBySlug(k.slug);
+        const v = [...p.variants].filter(x => x.inStock).sort((a, b) => priceNum(a.price) - priceNum(b.price))[0] || p.variants[0];
+        cart = await addToCart(p, v, 1, v?.choices || {});
+      }
+      setCount(cart.count);
+      toast('Kit added: 15% off applies automatically');
+      location.hash = '#/cart';
+    } catch (err) {
+      msg.textContent = err.message || 'Something went wrong. Try again.';
+      btn.disabled = false; btn.textContent = 'Add the kit to cart';
+    }
+  });
+  try {
+    const { products } = await searchProducts({ limit: 500 });
+    const by = new Map(products.map(p => [p.slug, p]));
+    const items = KIT.map(k => by.get(k.slug)).filter(Boolean);
+    const total = items.reduce((s, p) => s + priceNum(p.price), 0);
+    el.querySelector('[data-kit-imgs]').innerHTML = items.map(p => `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy">`).join('');
+    if (total) el.querySelector('[data-kit-price]').innerHTML = `<s>$${total.toFixed(2)}</s> <b>$${(total * 0.85).toFixed(2)}</b> with the kit`;
+  } catch { /* the kit button still works without the preview */ }
+}
+new MutationObserver(() => {
+  const el = app.querySelector('[data-kit]:not([data-wired])');
+  if (el) { el.dataset.wired = '1'; wireKit(app); }
+}).observe(app, { childList: true, subtree: true });
 
 // ---------------------------------------------------------------- router
 function route() {
