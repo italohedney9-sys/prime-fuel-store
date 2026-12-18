@@ -3,6 +3,7 @@
 // Uses only the public client ID and an anonymous visitor token (no secrets).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { API, img, money, summary } from '../src/catalog-core.js';
+import { feedItem, feedXml, heldBecause } from './feed.mjs';
 
 const SITE = 'https://www.primefuelstore.net';
 const root = new URL('../', import.meta.url);
@@ -25,7 +26,7 @@ async function connect() {
   const t = await (await fetch(`${API}/oauth2/token`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clientId, grantType: 'anonymous' }) })).json();
   if (!t.access_token) throw new Error('no visitor token');
   return async slug => {
-    const q = ['CURRENCY', 'MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION'].map(f => `fields=${f}`).join('&');
+    const q = ['CURRENCY', 'MEDIA_ITEMS_INFO', 'PLAIN_DESCRIPTION', 'VARIANT_OPTION_CHOICE_NAMES'].map(f => `fields=${f}`).join('&');
     const url = `${API}/stores/v3/products/slug/${encodeURIComponent(slug)}?${q}`;
     for (let i = 0; ; i++) {
       const r = await fetch(url, { headers: { Authorization: t.access_token } });
@@ -118,6 +119,8 @@ const get = process.env.PAGES_FIXTURE
   ? (f => async slug => f.find(p => p.slug === slug) || null)(JSON.parse(readFileSync(process.env.PAGES_FIXTURE, 'utf8')))
   : await connect();
 const urls = ['/'];
+const feed = [];
+const categorySlug = new Map(seed.categories.map(c => [c.id, c.slug]));
 for (const [i, item] of seed.products.entries()) {
   const p = await get(item.slug);
   if (!p || p.visible === false) { console.warn('skipped (not for sale):', item.slug); continue; }
@@ -128,6 +131,9 @@ for (const [i, item] of seed.products.entries()) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(new URL('index.html', dir), page(p, related));
   urls.push(pathOf(item.slug));
+  const text = toText(p.plainDescription), held = heldBecause(p, text);
+  if (held) console.log(`not in the feed (${held}):`, p.name);
+  else feed.push(feedItem(p, text, SITE + pathOf(item.slug), (item.cats || []).map(c => categorySlug.get(c)).filter(Boolean)));
   const old = new URL(`dist/product-page/${encodeURIComponent(item.slug)}/`, root);
   mkdirSync(old, { recursive: true });
   writeFileSync(new URL('index.html', old), redirectPage(pathOf(item.slug), item.name));
@@ -139,4 +145,5 @@ ${urls.map(u => `<url><loc>${esc(SITE + u)}</loc></url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(new URL('dist/robots.txt', root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`pages: ${urls.length - 1} products`);
+writeFileSync(new URL('dist/catalog.xml', root), feedXml(SITE, feed));
+console.log(`pages: ${urls.length - 1} products, feed: ${feed.length}`);
