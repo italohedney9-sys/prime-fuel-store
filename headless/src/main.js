@@ -24,8 +24,7 @@ const PROMO = { code: 'NEWYEAR15', start: Date.parse('2026-12-26T05:00:00Z'), en
 const promoLive = () => Date.now() >= PROMO.start && Date.now() < PROMO.end;
 const promoSoon = () => Date.now() < PROMO.start;
 const NEW_YEAR = {
-  gym: ['everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', 'gym-fitness-adjustable-count-hand-grip-set', 'luvas-treino-peso'],
-  fuel: ['dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m', 'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am', 'garrafa-aço-térmica']
+  gym: ['everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', 'gym-fitness-adjustable-count-hand-grip-set', 'luvas-treino-peso', 'garrafa-aço-térmica']
 };
 
 
@@ -33,8 +32,6 @@ const NEW_YEAR = {
 const TIKTOK_PICKS = [
   'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym',
   '4081447-iron-ic-casual-outdoor-gym-yoga-running-mens-athletic-pants',
-  'dux-nutrition-lab-creatine-monohydrate-100-creapure-strength-recovery-and-m',
-  'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am',
   'slim-fit-dry-fit-jacket-for-men-one-piece',
   'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym',
   '2021-sports-set-women-gradient-fitness-yoga-tracksuit-gym-jogging',
@@ -507,7 +504,7 @@ function notFound(text = 'Page not found.') {
 }
 
 async function newYear() {
-  setMeta('New Year, New Standard', 'Start 2027 strong: home gym gear, supplements and training apparel. 15% off with code NEWYEAR15, Dec 26 – Jan 31. Free US shipping over $40.');
+  setMeta('New Year, New Standard', 'Start 2027 strong: home gym gear and training apparel. 15% off with code NEWYEAR15, Dec 26 – Jan 31. Free US shipping over $40.');
   const live = promoLive(), soon = promoSoon();
   const offer = live
     ? `<p class="ny-code">Use code <b>${PROMO.code}</b> at checkout for <b>15% off</b> your order. Ends January 31.</p>`
@@ -519,13 +516,12 @@ async function newYear() {
       <div class="grain" aria-hidden="true"></div>
       <p class="eyebrow reveal-line" style="--d:.1s">The 2027 reset</p>
       <h1 class="cine-title"><span class="reveal-line" style="--d:.25s">NEW YEAR.</span><span class="reveal-line" style="--d:.45s">NEW <em>STANDARD.</em></span></h1>
-      <p class="lead reveal-line" style="--d:.65s">No gym membership, no excuses. Everything you need to train at home, fuel the plan and look the part.</p>
+      <p class="lead reveal-line" style="--d:.65s">No gym membership, no excuses. Everything you need to train at home and look the part.</p>
       <div class="reveal-line" style="--d:.8s">${offer}</div>
       <button type="button" class="btn reveal-line" style="--d:.95s" data-ny-jump>Build your home gym</button>
     </section>
     ${kitHtml()}
     <section class="block" id="ny-gym"><div class="block-head reveal"><h2>Build your home gym</h2><a href="#/shop/accessories">All equipment</a></div><div class="grid" data-ny="gym">${skeleton(4)}</div></section>
-    <section class="block"><div class="block-head reveal"><h2>Fuel the plan</h2></div><div class="grid" data-ny="fuel">${skeleton(3)}</div></section>
     <section class="block"><div class="block-head reveal"><h2>Train in style</h2><a href="#/shop/the-essentials">The Essentials</a></div><div class="grid" data-ny="wear">${skeleton(4)}</div></section>
     <ul class="trust reveal">
       <li><b>Free shipping</b> on US orders over $40</li>
@@ -543,7 +539,6 @@ async function newYear() {
     const wear = ess ? (await searchProducts({ categoryId: ess.id, limit: 8 })).products : [];
     const fill = (key, items) => { const el = app.querySelector(`[data-ny="${key}"]`); if (el) el.innerHTML = items.map(card).join('') || '<p class="muted">Coming soon.</p>'; };
     fill('gym', pick(NEW_YEAR.gym));
-    fill('fuel', pick(NEW_YEAR.fuel));
     fill('wear', wear.filter(p => !NEW_YEAR.gym.includes(p.slug)).slice(0, 8));
     observeReveals();
   } catch (e) {
