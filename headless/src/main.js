@@ -43,6 +43,9 @@ const TIKTOK_PICKS = [
   'foldable-9-in-1-push-up-board-for-home-gym'
 ];
 
+// Product in the home page "Featured" block. Falls back to the first product if it is hidden or sold out.
+const FEATURED_SLUG = 'flow-fit-sleeveless-jumpsuit';
+
 // ---------------------------------------------------------------- layout
 function shell() {
   document.body.insertAdjacentHTML('afterbegin', `
@@ -173,7 +176,9 @@ async function home() {
     const essEl = app.querySelector('[data-essentials]');
     if (essEl) essEl.innerHTML = a.products.length ? a.products.map(card).join('') : '';
     if (!a.products.length) essEl?.closest('.block')?.remove();
-    const star = b.products.find(p => p.hero && !a.products.some(x => x.id === p.id)) || pool[0];
+    const everything = (await searchProducts({ limit: 200 })).products;
+    const star = everything.find(p => p.slug === FEATURED_SLUG && p.hero && p.inStock)
+      || b.products.find(p => p.hero && !a.products.some(x => x.id === p.id)) || pool[0];
     const spot = app.querySelector('[data-spotlight]');
     if (star && spot) {
       spot.hidden = false;
