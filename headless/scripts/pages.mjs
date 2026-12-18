@@ -100,6 +100,20 @@ ${description ? `<div class="desc"><h2>Details</h2><p>${esc(description).replace
   return swap(html, /<main id="app"><\/main>/, main);
 }
 
+// Old Wix address (/product-page/<slug>): an instant redirect that Google treats as permanent. The script keeps ?utm_… tags.
+const redirectPage = (to, name) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${esc(name)} | PRIME FUEL</title>
+<link rel="canonical" href="${esc(SITE + to)}">
+<script>location.replace(${JSON.stringify(to)} + location.search);</script>
+<meta http-equiv="refresh" content="0; url=${esc(SITE + to)}">
+</head>
+<body style="background:#0a0a0a;color:#fff;font-family:sans-serif"><a href="${esc(to)}" style="color:#c6ff00">${esc(name)}</a></body>
+</html>
+`;
+
 const get = process.env.PAGES_FIXTURE
   ? (f => async slug => f.find(p => p.slug === slug) || null)(JSON.parse(readFileSync(process.env.PAGES_FIXTURE, 'utf8')))
   : await connect();
@@ -114,6 +128,9 @@ for (const [i, item] of seed.products.entries()) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(new URL('index.html', dir), page(p, related));
   urls.push(pathOf(item.slug));
+  const old = new URL(`dist/product-page/${encodeURIComponent(item.slug)}/`, root);
+  mkdirSync(old, { recursive: true });
+  writeFileSync(new URL('index.html', old), redirectPage(pathOf(item.slug), item.name));
 }
 if (urls.length < 2) throw new Error('no product pages written');
 writeFileSync(new URL('dist/sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>
