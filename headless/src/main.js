@@ -1,4 +1,5 @@
 import './style.css';
+import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
   fetchCart, addToCart, updateQuantity, removeLine, applyCoupon, checkoutUrl, refreshCatalog, submitSignup, fetchReviews
@@ -72,7 +73,7 @@ function shell() {
       <div class="footer-brand"><span class="logo-mark" aria-hidden="true"></span>PRIME FUEL <small>BUILT FOR MORE</small></div>
       <div class="footer-cols">
         <div><h4>Shop</h4>${NAV.map(n => `<a href="#/shop${n.slug ? '/' + n.slug : ''}">${n.label}</a>`).join('')}</div>
-        <div><h4>Help</h4><a href="#/shipping-returns">Shipping &amp; Returns</a><a href="https://checkout.primefuelstore.net/contact">Contact</a><a href="https://checkout.primefuelstore.net/about-us">About us</a></div>
+        <div><h4>Help</h4><a href="${POLICY_PATH}">Shipping &amp; Returns</a><a href="https://checkout.primefuelstore.net/contact">Contact</a><a href="https://checkout.primefuelstore.net/about-us">About us</a></div>
         <div><h4>Checkout</h4><p>Payments are processed on our secure Wix checkout. Shipping and taxes are calculated there.</p></div>
       </div>
       <p class="copy">© ${new Date().getFullYear()} PRIME FUEL</p>
@@ -92,6 +93,7 @@ function setCount(n) {
 // Every product has its own page, /product/<slug>/ (written by scripts/pages.mjs). The old #/product/<slug> links still work.
 const productPath = slug => `/product/${encodeURIComponent(slug)}/`;
 const PAGE_SLUG = (() => { const m = location.pathname.match(/^\/product\/([^/]+)\/?(?:index\.html)?$/); try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; } })();
+const ON_POLICY = /^\/shipping-returns\/?(?:index\.html)?$/.test(location.pathname);
 
 function setCanonical(path) {
   let el = document.querySelector('link[rel="canonical"]');
@@ -163,7 +165,7 @@ async function home() {
     <ul class="trust reveal">
       <li><b>Free shipping</b> on US orders over $40</li>
       <li><b>10% off</b> your first order: code FUEL</li>
-      <li><b>Delivery in ~7 days</b> · <b>7-day returns</b></li>
+      <li><b>Delivery in ~7 days</b> · <b>${RETURNS_SHORT}</b></li>
     </ul>
     <section class="block">
       <div class="block-head reveal"><h2>All products</h2><a href="#/shop">Shop all</a></div>
@@ -341,7 +343,7 @@ async function product(slug) {
         ${p.description ? `<div class="desc"><h2>Details</h2><p>${esc(p.description).replace(/\n/g, '<br>')}</p></div>` : ''}
         <ul class="pdp-trust">
           <li><b>US delivery in about 7 days</b>. Free shipping over $40</li>
-          <li><b>7-day returns</b>. <a href="#/shipping-returns">See how it works</a></li>
+          <li><b>${RETURNS_SHORT}</b>. <a href="${POLICY_PATH}">See how it works</a></li>
           <li><b>Secure checkout</b>. Card payments processed by Wix</li>
           <li>Questions? <a href="https://checkout.primefuelstore.net/contact">Contact us</a></li>
         </ul>
@@ -572,7 +574,7 @@ async function tiktokPicks() {
         <span>${live ? '15% off' : '10% off your first order'} · code <b>${code}</b></span>
         <button type="button" class="btn" data-copy="${code}">Copy code</button>
       </div>
-      <p class="muted small">Free US shipping over $40 · US delivery in about 7 days · 7-day returns</p>
+      <p class="muted small">Free US shipping over $40 · US delivery in about 7 days · ${RETURNS_SHORT}</p>
     </section>
     <section class="block"><div class="grid" data-picks>${skeleton(6)}</div></section>`;
   app.querySelector('[data-copy]').addEventListener('click', e => {
@@ -592,26 +594,8 @@ async function tiktokPicks() {
 }
 
 function shippingReturns() {
-  setMeta('Shipping & Returns', 'PRIME FUEL ships to the United States. Delivery in about 7 days, free shipping over $40 and 7-day returns.');
-  app.innerHTML = `
-    <section class="block page-top policy">
-      <h1 class="page-title">Shipping &amp; Returns</h1>
-      <h2>Shipping</h2>
-      <ul>
-        <li>We ship to addresses in the <b>United States</b>.</li>
-        <li>Orders are delivered in <b>about 7 days</b>.</li>
-        <li><b>Free standard shipping</b> on orders over $40. Orders under $40 ship for $4.99.</li>
-        <li>You get an email when your order ships.</li>
-      </ul>
-      <h2>Returns</h2>
-      <ul>
-        <li>You can request a return within <b>7 days of delivery</b>.</li>
-        <li>To start a return, <a href="https://checkout.primefuelstore.net/contact">contact us</a> with your order number and we'll reply with the next steps.</li>
-      </ul>
-      <h2>Questions</h2>
-      <p>Reach us any time through our <a href="https://checkout.primefuelstore.net/contact">contact page</a>.</p>
-      <a class="btn" href="#/shop">Back to shop</a>
-    </section>`;
+  setMeta(POLICY_TITLE, POLICY_META);
+  app.innerHTML = POLICY_HTML;
 }
 
 
@@ -754,11 +738,12 @@ new MutationObserver(() => {
 // ---------------------------------------------------------------- router
 function route() {
   // On a product page every other section lives on the home document.
-  if (PAGE_SLUG && location.hash.startsWith('#/')) { location.replace(`/${location.search}${location.hash}`); return; }
+  if ((PAGE_SLUG || ON_POLICY) && location.hash.startsWith('#/')) { location.replace(`/${location.search}${location.hash}`); return; }
+  if (/^#\/shipping-returns\b/.test(location.hash)) { location.replace(POLICY_PATH + location.search); return; }
   document.body.classList.remove('menu-open');
   document.querySelector('.mini')?.remove();
-  const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
-  setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : '/');
+  const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : ON_POLICY ? ['shipping-returns'] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
+  setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : ON_POLICY ? POLICY_PATH : '/');
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
   document.body.classList.toggle('on-home', !parts.length);
@@ -778,7 +763,7 @@ window.addEventListener('scroll', () => document.body.classList.toggle('scrolled
 route();
 // Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
 refreshCatalog().then(changed => {
-  const onList = !PAGE_SLUG && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
+  const onList = !PAGE_SLUG && !ON_POLICY && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
   if (changed && onList && window.scrollY < 200) route();
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});

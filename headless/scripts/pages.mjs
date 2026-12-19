@@ -3,6 +3,7 @@
 // Uses only the public client ID and an anonymous visitor token (no secrets).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { API, img, money, summary } from '../src/catalog-core.js';
+import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE } from '../src/policy.js';
 import { feedItem, feedXml, heldBecause } from './feed.mjs';
 
 const SITE = 'https://www.primefuelstore.net';
@@ -62,6 +63,19 @@ function jsonLd(p, s, description, images) {
   };
 }
 
+const swap = (html, re, to) => { if (!re.test(html)) throw new Error(`template changed: ${re}`); return html.replace(re, () => to); };
+
+function policyPage() {
+  const url = SITE + POLICY_PATH;
+  let html = template.replace(/\s*<link rel="preload" as="image"[^>]*>/, '').replace(/<link rel="canonical"[^>]*>\s*/, '');
+  html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(POLICY_TITLE)} | PRIME FUEL</title>`);
+  html = swap(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${esc(POLICY_META)}" />`);
+  html = swap(html, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(POLICY_TITLE)}" />`);
+  html = swap(html, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(POLICY_META)}" />`);
+  html = swap(html, /<\/head>/, `<link rel="canonical" href="${url}" />\n<meta property="og:url" content="${url}" />\n</head>`);
+  return swap(html, /<main id="app"><\/main>/, `<main id="app">${POLICY_HTML}</main>`);
+}
+
 function page(p, related) {
   const s = summary(p);
   const description = toText(p.plainDescription);
@@ -90,7 +104,6 @@ ${description ? `<div class="desc"><h2>Details</h2><p>${esc(description).replace
 </section>
 <section class="block"><div class="block-head"><h2>You may also like</h2></div><ul>${related.map(r => `<li><a href="${pathOf(r.slug)}">${esc(r.name)}</a></li>`).join('')}</ul></section>
 </main>`;
-  const swap = (html, re, to) => { if (!re.test(html)) throw new Error(`template changed: ${re}`); return html.replace(re, () => to); };
   let html = template.replace(/\s*<link rel="preload" as="image"[^>]*>/, '').replace(/<link rel="canonical"[^>]*>\s*/, '');
   html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   html = swap(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${esc(metaDesc)}" />`);
@@ -139,6 +152,10 @@ for (const [i, item] of seed.products.entries()) {
   writeFileSync(new URL('index.html', old), redirectPage(pathOf(item.slug), item.name));
 }
 if (urls.length < 2) throw new Error('no product pages written');
+const products = urls.length - 1;
+mkdirSync(new URL(`dist${POLICY_PATH}`, root), { recursive: true });
+writeFileSync(new URL(`dist${POLICY_PATH}index.html`, root), policyPage());
+urls.push(POLICY_PATH);
 writeFileSync(new URL('dist/sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${esc(SITE + u)}</loc></url>`).join('\n')}
@@ -146,4 +163,4 @@ ${urls.map(u => `<url><loc>${esc(SITE + u)}</loc></url>`).join('\n')}
 `);
 writeFileSync(new URL('dist/robots.txt', root), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(new URL('dist/catalog.xml', root), feedXml(SITE, feed));
-console.log(`pages: ${urls.length - 1} products, feed: ${feed.length}`);
+console.log(`pages: ${products} products, feed: ${feed.length}`);
