@@ -4,8 +4,6 @@ import { img } from '../src/catalog-core.js';
 
 // Third-party sports brands stay out: Google may ask for proof that they are genuine.
 const HELD_BRANDS = /\b(nike|puma|adidas|sperry|under armour|reebok|new balance|samsung)\b/i;
-// Title says green, photo and variant are grey.
-const HELD_SLUGS = new Set(['green-sweatshirt-mens-printed-jacket-mens-stuff-hoodless-sweatshirt-men-mens-pul']);
 // Photo to lead with (position in the gallery) when the first one has text or measurements on it.
 const LEAD_PHOTO = { 'foldable-9-in-1-push-up-board-for-home-gym': 5, 'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym': 1,
   'peach-fit-yoga-pants': 4 };
@@ -19,7 +17,7 @@ const PHOTO_COLOR = {
 const ONE_COLOR = { 'womens-striped-lines-sports-brown-leggings': 'Brown', 'textured-ruched-bum-gym-leggings-white-with-blueblack': 'White/Blue' };
 const WOMEN = new Set(['slim-fit-t-shirts']), MEN = new Set(['mono-fit-athletic-trousers']);
 const COLORS = { preto: 'Black', branco: 'White', cinza: 'Grey', azul: 'Blue', verde: 'Green', vermelho: 'Red', rosa: 'Pink', colour: '', multi: 'Multicolor' };
-const SIZE = /^(one size|x{0,5}s|s|m|l|x{1,5}l|\d{1,2}xl|small|medium|large|x-?small|x-?large|[smlx]+\/[smlx]+|us ?\d+(\.\d)?|\d{1,2}(\.\d)?)$/i;
+const SIZE = /^(one size|x{0,5}s|s|m|l|x{1,5}l|\d{1,2}xl|\d{1,2}x-?large|small|medium|large|x-?small|x-?large|[smlx]+\/[smlx]+|us ?\d+(\.\d)?|\d{1,2}(\.\d)?)$/i;
 
 const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const photo = m => img(m, 1200, 1200, 88).replace('/fill/', '/fit/').replace(/,al_c|,enc_auto/g, '');
@@ -27,7 +25,6 @@ const titleCase = s => s.toLowerCase().replace(/(^|[\s/-])\p{L}/gu, c => c.toUpp
 
 export function heldBecause(p, text) {
   if (HELD_BRANDS.test(p.name)) return 'third-party brand';
-  if (HELD_SLUGS.has(p.slug)) return 'title and photo do not match';
   if (!(p.variantsInfo?.variants || []).some(v => v.sku)) return 'no supplier code (SKU)';
   if (/^\[/.test(text) || text.length < 40) return 'raw supplier description';
   return '';
@@ -41,7 +38,7 @@ function options(v) {
     for (const part of parts) {
       const t = part.trim();
       if (/size|tamanho/i.test(name) || (/^option/i.test(name) && SIZE.test(t))) out.size = t;
-      else if (/colou?r|cor\b/i.test(name) || /^option/i.test(name)) out.color = COLORS[t.toLowerCase()] ?? titleCase(t.replace(/\s*\((small|medium|large|x+l)\)|\s+set$/gi, ''));
+      else if (/colou?r|cor\b/i.test(name) || /^option/i.test(name)) out.color = COLORS[t.toLowerCase()] ?? titleCase(t.replace(/^#\d+[\s-]*|\s*#\d+$/g, '').replace(/\s*\((small|medium|large|x+l)\)|\s+set$/gi, ''));
     }
   }
   if (out.color && !/^[\p{L}][\p{L} /-]+$/u.test(out.color)) delete out.color;
