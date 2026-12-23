@@ -206,7 +206,7 @@ function startTouch(root) {
   });
 
   const btn = root.querySelector('[data-motion]');
-  if (btn) { btn.hidden = !isStill(); btn.addEventListener('click', () => { try { localStorage.setItem(MOTION_KEY, '1'); } catch { /* private mode */ } document.documentElement.classList.add('motion'); dispatchEvent(new Event('pf:motion')); }); }
+  if (btn) { btn.hidden = !isStill(); ['click', 'pointerup'].forEach(ev => btn.addEventListener(ev, () => { if (!isStill()) return; try { localStorage.setItem(MOTION_KEY, '1'); } catch { /* private mode */ } document.documentElement.classList.add('motion'); dispatchEvent(new Event('pf:motion')); })); }
 }
 function paintBell(el, ticks, p) {
   el.style.setProperty('--p', p.toFixed(4));
