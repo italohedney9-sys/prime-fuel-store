@@ -216,6 +216,7 @@ body.stage-light.on-home:not(.scrolled):not(.menu-open) .logo-mark { background:
 .drift { position: absolute; pointer-events: none; will-change: transform; z-index: 0; }
 .drift.k1 { width: clamp(90px, 13vw, 190px); right: -4%; top: 6%; } .drift.k2 { width: clamp(100px, 13vw, 190px); left: -5%; bottom: -5%; }
 @media (min-width: 821px) { .drift.k2 { left: 44%; bottom: -8%; } }
+@media (max-width: 820px) { .drift.k1 { top: 46%; right: -9%; } .kit-price { font-size: 21px; } }
 .pdp-scene + .kit, .block + .kit { margin-top: 24px; }
 
 /* logo opening */

@@ -230,6 +230,7 @@ async function shop(slug) {
     const grid = app.querySelector('[data-grid]');
     const more = app.querySelector('[data-more]');
     let page = await searchProducts({ categoryId: cat?.id, limit: 24 });
+    if (slug === 'accessories') { const rank = p => { const i = NEW_YEAR.gym.indexOf(p.slug); return i < 0 ? 99 : i; }; page.products = [...page.products].sort((x, y) => rank(x) - rank(y)); } // training gear first
     grid.innerHTML = page.products.map(card).join('') || '<p class="muted">No products here yet.</p>';
     observeReveals();
     const syncMore = () => { more.hidden = !page.nextCursor; };
