@@ -1,4 +1,5 @@
 import './style.css';
+import { scenes, sceneFor, startFilm, fillPrices, LEADS } from './film.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
@@ -41,8 +42,8 @@ const TIKTOK_PICKS = [
   'foldable-9-in-1-push-up-board-for-home-gym'
 ];
 
-// Product in the home page "Featured" block. Falls back to the first product if it is hidden or sold out.
-const FEATURED_SLUG = 'flow-fit-sleeveless-jumpsuit';
+// Photo shown on each category tile of the home page (falls back to the first product of the category).
+const CAT_PICS = { men: 'slim-fit-dry-fit-running-tank-top-for-men-one-piece', women: 'lift-fit-bra', accessories: 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym' };
 
 // ---------------------------------------------------------------- layout
 function shell() {
@@ -91,7 +92,8 @@ function setCount(n) {
 }
 
 // Every product has its own page, /product/<slug>/ (written by scripts/pages.mjs). The old #/product/<slug> links still work.
-const productPath = slug => `/product/${encodeURIComponent(slug)}/`;
+// (A preview build, served from another folder, has no product pages of its own and uses the # links.)
+const productPath = slug => import.meta.env.BASE_URL === '/' ? `/product/${encodeURIComponent(slug)}/` : `#/product/${encodeURIComponent(slug)}`;
 const PAGE_SLUG = (() => { const m = location.pathname.match(/^\/product\/([^/]+)\/?(?:index\.html)?$/); try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; } })();
 const ON_POLICY = /^\/shipping-returns\/?(?:index\.html)?$/.test(location.pathname);
 
@@ -120,7 +122,7 @@ const skeleton = n => Array.from({ length: n }, () => '<div class="card skeleton
 
 function card(p) {
   return `<a class="card" href="${productPath(p.slug)}">
-    <div class="card-img">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : '<span class="no-img">PRIME FUEL</span>'}
+    <div class="card-img">${p.image ? `<img src="${esc(LEADS[p.slug] || p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : '<span class="no-img">PRIME FUEL</span>'}
       ${!p.inStock ? '<span class="badge out">Sold out</span>' : p.compareAt ? '<span class="badge">Sale</span>' : ''}</div>
     <h3>${esc(p.name)}</h3>
     <p class="price">${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
@@ -135,29 +137,18 @@ function errorBlock(msg) {
 async function home() {
   setMeta('', '');
   app.innerHTML = `
-    <section class="cine" aria-label="PRIME FUEL">
-      <div class="cine-slides" data-slides></div>
-      <div class="cine-shade" aria-hidden="true"></div>
-      <div class="grain" aria-hidden="true"></div>
-      <div class="cine-content">
-        <p class="eyebrow reveal-line" style="--d:.1s">Performance gear · Season 01</p>
-        <h1 class="cine-title"><span class="reveal-line" style="--d:.25s">BUILT</span><span class="reveal-line" style="--d:.45s">FOR <em>MORE.</em></span></h1>
-        <p class="lead reveal-line" style="--d:.7s">Training apparel and home-gym gear for people who don't settle.</p>
-        <div class="hero-cta reveal-line" style="--d:.9s">
-          <a class="btn" href="#/shop/men">Shop Men</a>
-          <a class="btn btn-ghost" href="#/shop/women">Shop Women</a>
-        </div>
-      </div>
-      <a class="scroll-cue" href="#essentials" aria-label="Scroll to products" data-cue><span></span></a>
-    </section>
+    ${scenes.hero(productPath)}
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
+    ${scenes.board(productPath)}
+    ${scenes.bell(productPath)}
+    ${scenes.bar(productPath)}
+    ${scenes.bands(productPath)}
+    ${kitHtml()}
     ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year"><span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
     <section class="block" id="essentials">
       <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
-      <div class="grid" data-essentials>${skeleton(4)}</div>
+      <div class="grid rail" data-essentials>${skeleton(4)}</div>
     </section>
-    ${kitHtml()}
-    <section class="spotlight reveal" data-spotlight hidden></section>
     <section class="block">
       <div class="block-head reveal"><h2>Shop by category</h2></div>
       <div class="cat-tiles" data-cats>${NAV.slice(1).map(n => `<a class="cat-tile reveal" href="#/shop/${n.slug}"><span>${n.label}</span></a>`).join('')}</div>
@@ -171,7 +162,7 @@ async function home() {
       <div class="block-head reveal"><h2>All products</h2><a href="#/shop">Shop all</a></div>
       <div class="grid" data-all>${skeleton(8)}</div>
     </section>`;
-  app.querySelector('[data-cue]').addEventListener('click', e => { e.preventDefault(); document.getElementById('essentials').scrollIntoView({ behavior: 'smooth' }); });
+  startFilm(app);
   observeReveals();
   try {
     const cats = await fetchCategories();
@@ -180,26 +171,18 @@ async function home() {
       ess ? searchProducts({ categoryId: ess.id, limit: 8 }) : Promise.resolve({ products: [] }),
       searchProducts({ limit: 12 })
     ]);
-    const pool = [...a.products, ...b.products].filter(p => p.hero);
-    startSlides(pool.slice(0, 5));
     const essEl = app.querySelector('[data-essentials]');
     if (essEl) essEl.innerHTML = a.products.length ? a.products.map(card).join('') : '';
     if (!a.products.length) essEl?.closest('.block')?.remove();
     const everything = (await searchProducts({ limit: 200 })).products;
-    const star = everything.find(p => p.slug === FEATURED_SLUG && p.hero && p.inStock)
-      || b.products.find(p => p.hero && !a.products.some(x => x.id === p.id)) || pool[0];
-    const spot = app.querySelector('[data-spotlight]');
-    if (star && spot) {
-      spot.hidden = false;
-      spot.innerHTML = `
-        <div class="spot-img"><img src="${esc(star.hero)}" alt="${esc(star.name)}" loading="lazy"></div>
-        <div class="spot-copy">
-          <p class="eyebrow">Featured</p>
-          <h2>${esc(star.name)}</h2>
-          <p class="pdp-price">${star.priceFrom ? 'From ' : ''}${esc(star.price)}</p>
-          <a class="btn" href="${productPath(star.slug)}">Shop now</a>
-        </div>`;
-    }
+    fillPrices(app, everything);
+    // Category tiles use a real product photo from each category.
+    NAV.slice(1).forEach(n => {
+      const cat = cats.find(c => c.slug === n.slug), tile = app.querySelector(`[data-cats] [href="#/shop/${n.slug}"]`);
+      const pic = CAT_PICS[n.slug] ? everything.find(p => p.slug === CAT_PICS[n.slug] && p.hero) : null;
+      const p = pic || (cat && everything.find(x => x.cats?.includes(cat.id) && x.hero));
+      if (p && tile) { tile.classList.add('has-img'); tile.insertAdjacentHTML('afterbegin', `<img src="${esc(p.hero.replace('w_1200,h_1200', 'w_700,h_800'))}" alt="" loading="lazy">`); }
+    });
     const allEl = app.querySelector('[data-all]');
     if (allEl) allEl.innerHTML = b.products.map(card).join('') || '<p class="muted">New products coming soon.</p>';
     observeReveals();
@@ -208,24 +191,6 @@ async function home() {
     const el = app.querySelector('[data-all]');
     if (el) el.outerHTML = errorBlock('We could not load the products right now.');
   }
-}
-
-// Cinematic hero: slow cross-fading, slowly zooming product stills (Ken Burns).
-let slideTimer = null;
-function startSlides(items) {
-  clearInterval(slideTimer);
-  const box = app.querySelector('[data-slides]');
-  if (!box || !items.length) return;
-  box.innerHTML = items.map((p, i) => `<div class="slide ${i ? '' : 'on'}" style="--x:${i % 2 ? '-3%' : '3%'}"><img src="${esc(p.hero)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
-  if (items.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let i = 0;
-  const slides = [...box.children];
-  slideTimer = setInterval(() => {
-    if (!document.body.contains(box)) { clearInterval(slideTimer); return; }
-    slides[i].classList.remove('on');
-    i = (i + 1) % slides.length;
-    slides[i].classList.add('on');
-  }, 5200);
 }
 
 let revealObs = null;
@@ -318,6 +283,7 @@ async function product(slug) {
   delete app.dataset.static;
   setMeta(p.name, (p.description || `${p.name} at PRIME FUEL.`).slice(0, 155));
 
+  if (LEADS[slug]) p.gallery = [LEADS[slug], ...p.gallery];
   const selected = {};
   p.options.forEach(o => { if (o.choices.length === 1) selected[o.id] = o.choices[0].id; });
   let qty = 1;
@@ -350,11 +316,13 @@ async function product(slug) {
       </div>
     </section>
     <div class="sticky-buy"><span data-sticky-price>${esc(p.price)}</span><button class="btn" data-add2 ${p.inStock ? '' : 'disabled'}>${p.inStock ? 'Add to cart' : 'Sold out'}</button></div>
+    ${sceneFor(slug) ? `<div class="pdp-scene">${scenes[sceneFor(slug)](productPath, false)}</div>` : ''}
     <section class="block reviews" id="reviews" data-reviews><div class="block-head"><h2>Customer reviews</h2></div><p class="rv-empty">Loading reviews…</p></section>
     ${KIT_RULE_SLUGS.has(slug) ? kitHtml() : ''}
     <section class="block"><div class="block-head"><h2>You may also like</h2></div><div class="grid" data-related>${skeleton(4)}</div></section>`;
 
   loadReviews(p.id);
+  startFilm(app);
   const mainImg = app.querySelector('[data-main]');
   app.querySelectorAll('[data-thumb]').forEach(b => b.addEventListener('click', () => {
     mainImg.src = b.dataset.thumb;
@@ -669,9 +637,10 @@ function openSignup() {
 }
 function scheduleSignup() {
   if (!signupAllowed()) return;
-  const timer = setTimeout(openSignup, 10000);
+  const timer = document.body.classList.contains('on-home') ? 0 : setTimeout(openSignup, 10000);
   const onScroll = () => {
-    if (window.scrollY > document.body.scrollHeight * 0.5 - window.innerHeight) {
+    const ess = document.getElementById('essentials'); // on the home page: only after the film
+    if (ess ? ess.getBoundingClientRect().top < window.innerHeight * 0.4 : window.scrollY > document.body.scrollHeight * 0.5 - window.innerHeight) {
       clearTimeout(timer); window.removeEventListener('scroll', onScroll); openSignup();
     }
   };
@@ -726,7 +695,7 @@ async function wireKit(root) {
     const by = new Map(products.map(p => [p.slug, p]));
     const items = KIT.map(k => by.get(k.slug)).filter(Boolean);
     const total = items.reduce((s, p) => s + priceNum(p.price), 0);
-    el.querySelector('[data-kit-imgs]').innerHTML = items.map(p => `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy">`).join('');
+    el.querySelector('[data-kit-imgs]').innerHTML = items.map(p => `<img src="${LEADS[p.slug] || p.image}" alt="${esc(p.name)}" loading="lazy">`).join('');
     if (total) el.querySelector('[data-kit-price]').innerHTML = `<s>$${total.toFixed(2)}</s> <b>$${(total * 0.85).toFixed(2)}</b> with the kit`;
   } catch { /* the kit button still works without the preview */ }
 }
