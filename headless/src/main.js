@@ -220,7 +220,7 @@ async function shop(slug) {
     const cats = await fetchCategories();
     const cat = slug ? cats.find(c => c.slug === slug) : null;
     if (slug && !cat) { notFound('That category does not exist.'); return; }
-    const title = cat ? cat.name : 'Shop all';
+    const title = slug === 'accessories' ? 'Equipment' : cat ? cat.name : 'Shop all';
     setMeta(title, cat?.description || `Shop ${title.toLowerCase()} at PRIME FUEL. Free US shipping over $39.`);
     app.querySelector('[data-title]').textContent = title;
     const top = ['men', 'women', 'accessories', 'footwear', 'clothing', 'the-essentials', 'complete-the-kit'];
@@ -230,7 +230,11 @@ async function shop(slug) {
     const grid = app.querySelector('[data-grid]');
     const more = app.querySelector('[data-more]');
     let page = await searchProducts({ categoryId: cat?.id, limit: 24 });
-    if (slug === 'accessories') { const rank = p => { const i = NEW_YEAR.gym.indexOf(p.slug); return i < 0 ? 99 : i; }; page.products = [...page.products].sort((x, y) => rank(x) - rank(y)); } // training gear first
+    if (slug === 'accessories') { // the home-gym gear leads this page, even when it sits in another Wix category
+      const by = new Map((await searchProducts({ limit: 500 })).products.map(p => [p.slug, p]));
+      const gym = NEW_YEAR.gym.map(s => by.get(s)).filter(Boolean);
+      page = { ...page, products: [...gym, ...page.products.filter(p => !gym.some(g => g.id === p.id))] };
+    }
     grid.innerHTML = page.products.map(card).join('') || '<p class="muted">No products here yet.</p>';
     observeReveals();
     const syncMore = () => { more.hidden = !page.nextCursor; };
