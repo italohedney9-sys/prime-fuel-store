@@ -162,7 +162,7 @@ async function home() {
       <div class="block-head reveal"><h2>All products</h2><a href="#/shop">Shop all</a></div>
       <div class="grid" data-all>${skeleton(8)}</div>
     </section>`;
-  startFilm(app);
+  startFilm(app, productPath);
   observeReveals();
   try {
     const cats = await fetchCategories();
@@ -322,7 +322,7 @@ async function product(slug) {
     <section class="block"><div class="block-head"><h2>You may also like</h2></div><div class="grid" data-related>${skeleton(4)}</div></section>`;
 
   loadReviews(p.id);
-  startFilm(app);
+  startFilm(app, productPath);
   const mainImg = app.querySelector('[data-main]');
   app.querySelectorAll('[data-thumb]').forEach(b => b.addEventListener('click', () => {
     mainImg.src = b.dataset.thumb;
@@ -716,6 +716,7 @@ function route() {
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
   document.body.classList.toggle('on-home', !parts.length);
+  document.body.classList.remove('stage-light');
   if (!parts.length) return home();
   if (parts[0] === 'shop') return shop(parts[1] || '');
   if (parts[0] === 'product' && parts[1]) return product(parts[1]);

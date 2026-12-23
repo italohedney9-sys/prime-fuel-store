@@ -5,7 +5,13 @@ import bellSide from './film/bell-side.webp';
 import bellEnd from './film/bell-end.webp';
 import barRoom from './film/bar-room.webp';
 import barMan from './film/bar-man.webp';
-import bands from './film/bands.webp';
+import heroBar from './film/hero-bar.webp';
+import bands from './film/bands-main.webp';
+import bp0 from './film/bands-p0.webp';
+import bp1 from './film/bands-p1.webp';
+import bp2 from './film/bands-p2.webp';
+import bp3 from './film/bands-p3.webp';
+import bp4 from './film/bands-p4.webp';
 import board from './film/board.webp';
 import chest from './film/board-chest.webp';
 import shoulders from './film/board-shoulders.webp';
@@ -30,18 +36,25 @@ const MUSCLES = [
   { id: 'triceps', name: 'Triceps', color: 'Green', src: triceps }
 ];
 
+// The opening turntable: the last word of the slogan, the product and the stage colour change together.
+const TURN = [
+  { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board' },
+  { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand' },
+  { slug: SLUGS.bar, word: 'pull-ups.', name: 'Pull-Up Bar', src: heroBar, w: 743, h: 1129, alt: 'Man doing a pull-up on the wall-mounted bar' }
+];
 const buy = (slug, path, label) => `<div class="f-buy"><a class="btn" href="${path(slug)}">${label}</a><span class="f-price" data-price-for="${slug}"></span></div>`;
 
 export const scenes = {
   hero: path => `
-    <section class="scene s-hero" data-scene aria-label="PRIME FUEL">
+    <section class="scene s-hero" data-scene data-turn data-s="0" aria-label="PRIME FUEL">
       <div class="pin">
-        <div class="f-light" aria-hidden="true"></div>
-        <h1 class="hero-type"><span class="ht-a">Built for</span> <span class="ht-b">more.</span></h1>
-        <img class="hero-man" src="${heroMan}" width="962" height="748" alt="Man doing a push-up on the PRIME FUEL push-up board" fetchpriority="high">
+        <div class="stage-bg bg0" aria-hidden="true"></div><div class="stage-bg bg1" aria-hidden="true"></div><div class="stage-bg bg2" aria-hidden="true"></div>
+        <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
+        <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}" style="--d:${i === 2 ? -1 : i}" ${i ? 'aria-hidden="true"' : ''}><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div>`).join('')}</div>
         <div class="hero-foot">
-          <p>No gym membership needed. Strength gear that fits at home.</p>
+          <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
           <div class="hero-cta"><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn btn-ghost" href="#/shop">Shop all</a></div>
+          <div class="turn-keys" role="group" aria-label="Choose a product">${TURN.map((x, i) => `<button type="button" data-go="${i}" aria-label="${x.name}" aria-pressed="${!i}"><i></i></button>`).join('')}</div>
         </div>
       </div>
     </section>`,
@@ -75,7 +88,7 @@ export const scenes = {
     <section class="scene s-bands" data-scene aria-label="Resistance bands">
       <div class="pin">
         <div class="bands-type" aria-hidden="true">Eleven pieces</div>
-        <img class="bands-img" src="${bands}" width="432" height="408" alt="Resistance band set with handles, ankle straps, door anchor and bag" loading="lazy">
+        <div class="bands-img"><img src="${bands}" width="432" height="408" alt="Resistance band set with handles, ankle straps, door anchor and bag" loading="lazy">${[bp0, bp1, bp2, bp3, bp4].map((s, i) => `<img class="bp bp${i}" src="${s}" width="432" height="408" alt="" loading="lazy">`).join('')}</div>
         <div class="f-copy"><h2>Eleven pieces.<br>One bag.</h2><p>Five bands, two handles, two ankle straps, a door anchor and the bag that carries them.</p>${buyable ? buy(SLUGS.bands, path, 'Get the bands') : ''}</div>
       </div>
     </section>`
@@ -92,6 +105,38 @@ function setMuscle(el, id) {
   word.textContent = MUSCLES.find(m => m.id === id).name;
   if (!still.matches) word.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   el.querySelectorAll('.b-keys button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === id)));
+}
+
+let turnTimer = 0, priceMap = new Map(), pathOf = s => s;
+function turnTo(el, i) {
+  const n = TURN.length; i = (i + n) % n;
+  const cur = Number(el.dataset.s); if (i === cur) return;
+  el.dataset.s = i;
+  el.querySelectorAll('.hero-item').forEach((it, k) => {
+    const d = ((k - i + n + 1) % n) - 1; const jump = Math.abs(d - Number(it.style.getPropertyValue('--d'))) > 1;
+    if (jump) it.style.transition = 'none'; // the one that wraps round the back must not cross the stage
+    it.style.setProperty('--d', d);
+    if (jump) { it.offsetWidth; it.style.transition = ''; if (!still.matches) it.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], 900); }
+    d ? it.setAttribute('aria-hidden', 'true') : it.removeAttribute('aria-hidden');
+  });
+  const w = el.querySelector('[data-hero-word]');
+  w.innerHTML = [...TURN[i].word].map((c, k) => `<i style="--k:${k}">${c}</i>`).join('');
+  const now = el.querySelector('[data-hero-now]'); now.href = pathOf(TURN[i].slug);
+  now.querySelector('[data-hero-name]').textContent = TURN[i].name;
+  const pr = now.querySelector('[data-hero-price]'); pr.dataset.priceFor = TURN[i].slug; pr.textContent = priceMap.get(TURN[i].slug) || '';
+  el.querySelectorAll('[data-go]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  document.body.classList.toggle('stage-light', i !== 0);
+}
+function startTurn(el, path) {
+  pathOf = path; clearInterval(turnTimer); document.body.classList.remove('stage-light');
+  const go = (i, byHand) => { turnTo(el, i); if (byHand) { clearInterval(turnTimer); turnTimer = 0; } };
+  const at = () => Number(el.dataset.s);
+  el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.go), true)));
+  const pin = el.querySelector('.pin'); let x0 = null, y0 = 0;
+  pin.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) { x0 = e.clientX; y0 = e.clientY; } });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (el.isConnected && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) go(at() + (dx < 0 ? 1 : -1), true); });
+  if (still.matches) return;
+  turnTimer = setInterval(() => { if (!el.isConnected) return clearInterval(turnTimer); if (!document.hidden && scrollY < innerHeight * .25) go(at() + 1); }, 3800);
 }
 
 function frame() {
@@ -116,15 +161,16 @@ const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(f
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 
-export function startFilm(root, products = []) {
+export function startFilm(root, path = s => s) {
   live = [...root.querySelectorAll('[data-scene]')].map(el => ({ el, board: el.matches('[data-board]'), ticks: el.matches('.s-bell') ? [...el.querySelectorAll('.ticks i')] : null }));
   root.querySelectorAll('[data-board] .b-keys button').forEach(b => b.addEventListener('click', () => setMuscle(b.closest('[data-board]'), b.dataset.m)));
-  fillPrices(root, products);
+  const turn = root.querySelector('[data-turn]'); if (turn) startTurn(turn, path);
   if (still.matches) { live.forEach(s => { s.el.classList.add('still', 'full'); s.ticks?.forEach(t => t.classList.add('on')); }); live = []; return; }
   frame();
 }
 export function fillPrices(root, products) {
   const by = new Map(products.map(p => [p.slug, p]));
+  products.forEach(p => priceMap.set(p.slug, p.inStock ? `${p.priceFrom ? 'From ' : ''}${p.price}` : 'Sold out'));
   root.querySelectorAll('[data-price-for]').forEach(el => {
     const p = by.get(el.dataset.priceFor);
     if (!p) return;
