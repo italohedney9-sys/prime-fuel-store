@@ -191,7 +191,8 @@ export function playIntro() {
   let done = false; const anims = [];
   const A = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o, duration: o.duration * F, delay: (o.delay || 0) * F }); anims.push(a); return a; };
   const finish = () => { if (done) return; done = true; root.classList.remove('intro-on'); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).onfinish = () => el.remove(); };
-  el.addEventListener('click', finish); addEventListener('keydown', finish, { once: true });
+  const born = Date.now(); el.addEventListener('click', () => { if (Date.now() - born > 700) finish(); }); // the tap that starts it must not close it
+  addEventListener('keydown', finish, { once: true });
   setTimeout(finish, 11000); // never trap anyone
   const q = s => el.querySelector(s), imgs = [...el.querySelectorAll('img')];
   Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1500))]).then(() => {
