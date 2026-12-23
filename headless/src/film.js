@@ -73,7 +73,7 @@ export const scenes = {
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
           <div class="hero-cta"><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn btn-ghost" href="#/shop">Shop all</a></div>
-          <button type="button" class="motion-btn" data-motion hidden>Turn on motion</button>
+          <button type="button" class="motion-btn" data-motion hidden>▶ Play the animations</button>
           <div class="turn-keys" role="group" aria-label="Choose a product">${TURN.map((x, i) => `<button type="button" data-go="${i}" aria-label="${x.name}" aria-pressed="${!i}"><i></i></button>`).join('')}</div>
         </div>
       </div>
@@ -120,7 +120,9 @@ export const sceneFor = slug => Object.keys(SLUGS).find(k => SLUGS[k] === slug &
 // and offer a button to turn the motion on (remembered on this device).
 const sys = matchMedia('(prefers-reduced-motion: reduce)');
 const MOTION_KEY = 'pf_motion';
-try { if (localStorage.getItem(MOTION_KEY) === '1') document.documentElement.classList.add('motion'); } catch { /* private mode */ }
+// A link ending in ?motion=1 always plays everything, on any device setting, and replays the opening on every load.
+const SHOW_ALL = /[?&]motion=1\b/.test(location.search);
+try { if (SHOW_ALL || localStorage.getItem(MOTION_KEY) === '1') document.documentElement.classList.add('motion'); } catch { /* private mode */ }
 export const isStill = () => sys.matches && !document.documentElement.classList.contains('motion');
 let live = [], drifts = [], ticking = false;
 
@@ -178,18 +180,19 @@ addEventListener('pointermove', e => e.pointerType === 'mouse' && aimAt(e.client
 const LOGO = `<svg viewBox="0 0 600 200" aria-hidden="true"><g class="lg-bar"><rect x="98" y="94" width="150" height="12"/><rect x="352" y="94" width="150" height="12"/></g>${[[166, 20, 170], [142, 20, 132], [120, 18, 92]].map(([x, w, h], i) => `<g class="lg-p lg-l" style="--i:${i}"><rect x="${x}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g><g class="lg-p lg-r" style="--i:${i}"><rect x="${600 - x - w}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g>`).join('')}</svg><b>PF</b>`;
 export function playIntro() {
   const KEY = 'pf_open';
-  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
   if (isStill()) return;
+  try { if (!SHOW_ALL && sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
+  const F = 1.3; // pace of the whole opening
   const root = document.documentElement, el = document.createElement('div');
   el.className = 'intro';
   const bits = [dpPlate, kitWheel, bellSide, dpPlate, kitBoard, dpHandle, dpPlate, kitBands, bellEnd, dpPlate, dpHandle, kitWheel, dpPlate, kitBoard, bellSide, dpPlate, kitBands, dpPlate];
   el.innerHTML = `<div class="in-dark"><video src="${fxLines}" muted loop playsinline autoplay></video><div class="in-sky">${bits.map(s => `<img class="in-bit" src="${s}" alt="">`).join('')}</div><img class="in-plate" src="${dpPlate}" alt=""></div><div class="in-lime"></div><video class="in-hit" src="${fxHit}" muted playsinline preload="auto"></video><div class="in-logo">${LOGO}</div><button type="button" class="in-skip">Skip intro</button>`;
   document.body.append(el); root.classList.add('intro-on');
   let done = false; const anims = [];
-  const A = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o }); anims.push(a); return a; };
+  const A = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o, duration: o.duration * F, delay: (o.delay || 0) * F }); anims.push(a); return a; };
   const finish = () => { if (done) return; done = true; root.classList.remove('intro-on'); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).onfinish = () => el.remove(); };
   el.addEventListener('click', finish); addEventListener('keydown', finish, { once: true });
-  setTimeout(finish, 7500); // never trap anyone
+  setTimeout(finish, 11000); // never trap anyone
   const q = s => el.querySelector(s), imgs = [...el.querySelectorAll('img')];
   Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1500))]).then(() => {
     if (done) return;
@@ -202,7 +205,7 @@ export function playIntro() {
     A(q('.in-plate'), [{ transform: 'translate(-50%,-50%) scale(.04) rotateY(0deg)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(1) rotateY(540deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(.42) rotateY(990deg)', opacity: 1 }], { duration: 1250, delay: T - 350, easing: 'cubic-bezier(.3,.1,.3,1)' });
     const lime = q('.in-lime'), D = T + 860;
     A(lime, [{ clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(38px at 50% 50%)', offset: .3, easing: 'cubic-bezier(.7,0,.2,1)' }, { clipPath: `circle(${R}px at 50% 50%)` }], { duration: 720, delay: D });
-    setTimeout(() => { if (!done) q('.in-hit').play().catch(() => {}); }, D + 40); A(q('.in-hit'), [{ opacity: .9 }, { opacity: 0 }], { duration: 460, delay: D + 60, fill: 'forwards' });
+    setTimeout(() => { if (!done) q('.in-hit').play().catch(() => {}); }, (D + 40) * F); A(q('.in-hit'), [{ opacity: .9 }, { opacity: 0 }], { duration: 460, delay: D + 60, fill: 'forwards' });
     const L = D + 520, logo = q('.in-logo');
     A(logo, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2) rotateY(-180deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotateY(0deg)', offset: .75 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 520, delay: L, easing: 'cubic-bezier(.2,.8,.2,1)' });
     el.querySelectorAll('.lg-p').forEach(g => { const i = Number(g.style.getPropertyValue('--i')), s = g.classList.contains('lg-l') ? -1 : 1; A(g, [{ transform: `translateX(${s * 260}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: L + 260 + i * 110, easing: 'cubic-bezier(.5,0,.2,1.4)' }); });
@@ -211,15 +214,30 @@ export function playIntro() {
       const to = document.querySelector('.header .logo')?.getBoundingClientRect(), from = logo.getBoundingClientRect();
       if (to) A(logo, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(-50%,-50%) translate(${to.left + 32 - innerWidth / 2}px,${to.top + to.height / 2 - innerHeight / 2}px) scale(${(64 / from.width).toFixed(3)})`, opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.6,0,.2,1)' });
       q('.in-dark').remove(); q('.in-skip').remove(); lime.getAnimations().forEach(a => a.cancel()); lime.style.clipPath = 'none';
-      const cy = innerHeight * .58, t0 = performance.now() + 140;
+      const cy = innerHeight * .58, t0 = performance.now() + 140 * F;
       (function hole(now) {
         if (done) return;
-        const k = Math.max(0, Math.min(1, (now - t0) / 780)), s = k < .45 ? .24 * (1 - (1 - k / .45) ** 3) : .24 + .76 * ((k - .45) / .55) ** 2.2, rad = s * R * 1.05;
+        const k = Math.max(0, Math.min(1, (now - t0) / (820 * F))), s = k < .45 ? .24 * (1 - (1 - k / .45) ** 3) : .24 + .76 * ((k - .45) / .55) ** 2.2, rad = s * R * 1.05;
         const m = `radial-gradient(circle at 50% ${cy}px, transparent ${rad}px, #000 ${rad + 1.5}px)`; lime.style.webkitMaskImage = m; lime.style.maskImage = m;
         if (k < 1) requestAnimationFrame(hole); else { done = true; root.classList.remove('intro-on'); el.remove(); }
       })(performance.now());
-    }, L + 1150);
+    }, (L + 1250) * F);
   });
+}
+
+// Phones: the board and the dumbbell run on their own clock as soon as they are on screen, so a quick scroll never skips them.
+const phone = matchMedia('(max-width: 820px)');
+function autoPlay(s) {
+  const el = s.el; let raf = 0, timer = 0, by = false;
+  const stop = () => { cancelAnimationFrame(raf); clearInterval(timer); raf = timer = 0; };
+  const start = () => {
+    stop();
+    if (s.board) { if (!by) timer = setInterval(() => setMuscle(el, MUSCLES[(MUSCLES.findIndex(m => m.id === el.dataset.m) + 1) % 4].id), 1500); return; }
+    let t0 = 0; const run = now => { t0 ||= now; const k = Math.min(1, (now - t0) / 6200); paintBell(el, s.ticks, k); if (k < 1) raf = requestAnimationFrame(run); }; raf = requestAnimationFrame(run);
+  };
+  if (s.board) el.addEventListener('touchstart', e => { if (e.target.closest('.b-keys, .b-stage')) { by = true; stop(); } }, { passive: true });
+  else el.querySelector('.bell-stage').addEventListener('click', start);
+  new IntersectionObserver(([x]) => x.isIntersecting ? start() : stop(), { threshold: .5 }).observe(el);
 }
 
 function startTouch(root) {
@@ -248,7 +266,7 @@ function startTouch(root) {
   });
 
   const btn = root.querySelector('[data-motion]');
-  if (btn) { btn.hidden = !isStill(); ['click', 'pointerup'].forEach(ev => btn.addEventListener(ev, () => { if (!isStill()) return; try { localStorage.setItem(MOTION_KEY, '1'); } catch { /* private mode */ } document.documentElement.classList.add('motion'); dispatchEvent(new Event('pf:motion')); })); }
+  if (btn) { btn.hidden = !isStill(); ['click', 'pointerup'].forEach(ev => btn.addEventListener(ev, () => { if (!isStill()) return; try { localStorage.setItem(MOTION_KEY, '1'); } catch { /* private mode */ } try { sessionStorage.removeItem('pf_open'); } catch { /* private mode */ } document.documentElement.classList.add('motion'); dispatchEvent(new Event('pf:motion')); })); }
 }
 function paintBell(el, ticks, p) {
   el.style.setProperty('--p', p.toFixed(4));
@@ -307,6 +325,7 @@ function frame() {
     const e = Math.min(1, Math.max(0, 1 - r.top / vh));
     s.el.style.setProperty('--e', e.toFixed(4));
     if (s.el.dataset.hold) { if (s.el.dataset.hold === '1' || Math.abs(scrollY - s.el.dataset.y) < 40) continue; delete s.el.dataset.hold; s.n = -1; }
+    if (s.auto) continue;
     if (s.ticks) { paintBell(s.el, s.ticks, p); continue; }
     s.el.style.setProperty('--p', p.toFixed(4));
     if (s.board) {
@@ -327,6 +346,7 @@ export function startFilm(root, path = s => s) {
   root.querySelectorAll('video').forEach(v => { v.muted = true; if (isStill()) { v.removeAttribute('autoplay'); return; } new IntersectionObserver(([x]) => x.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '20%' }).observe(v); });
   drifts = isStill() ? [] : [...root.querySelectorAll('[data-drift]')].map(el => ({ el, box: el.parentElement, k: Number(el.dataset.drift) }));
   if (isStill()) { live.forEach(s => { s.el.classList.add('still', 'full'); s.ticks?.forEach(t => t.classList.add('on')); }); live = []; return; }
+  if (phone.matches) live.forEach(s => { if (s.board || s.ticks) { s.auto = true; autoPlay(s); } });
   frame();
 }
 export function fillPrices(root, products) {
