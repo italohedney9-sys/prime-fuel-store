@@ -78,7 +78,7 @@ export function feedItem(p, text, url, categories) {
     ...(color ? [['color', color]] : []), ...(size && apparel ? [['size', size]] : [])
   ];
   return `<item>\n${tags.map(([k, val]) => `<g:${k}>${x(val)}</g:${k}>`).join('\n')}
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>${price > 40 ? '0.00' : '4.99'} USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>${price >= 39 ? '0.00' : '4.99'} USD</g:price></g:shipping>
 </item>`;
 }
 

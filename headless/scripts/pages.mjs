@@ -83,7 +83,7 @@ function page(p, related) {
   const first = items.length ? img(items[0], 900, 1125, 78) : img(p.media?.main, 900, 1125, 78);
   const big = (items.length ? items : [p.media?.main].filter(Boolean)).slice(0, 6).map(m => img(m, 1200, 1200, 85).replace(',enc_auto', ''));
   const price = s.price || money(p.actualPriceRange?.minValue?.amount, p.currency);
-  const metaDesc = clip(`${price ? `${s.priceFrom ? 'From ' : ''}${price}. ` : ''}${description.replace(/\n/g, ' ') || s.name} Free US shipping over $40.`, 158);
+  const metaDesc = clip(`${price ? `${s.priceFrom ? 'From ' : ''}${price}. ` : ''}${description.replace(/\n/g, ' ') || s.name} Free US shipping over $39.`, 158);
   const url = SITE + pathOf(s.slug);
   const title = `${s.name} | PRIME FUEL`;
   const head = `<link rel="canonical" href="${esc(url)}" />
@@ -99,7 +99,7 @@ ${big[0] ? `<meta property="og:image" content="${esc(big[0])}" />\n<meta name="t
 <div class="pdp-gallery"><div class="pdp-main">${first ? `<img src="${esc(first)}" alt="${esc(s.name)}" fetchpriority="high">` : ''}</div></div>
 <div class="pdp-info"><h1>${esc(s.name)}</h1>
 <p class="pdp-price">${s.priceFrom ? 'From ' : ''}${esc(price)}${s.compareAt ? ` <s>${esc(s.compareAt)}</s>` : ''}</p>
-<p class="ship-note">Free US shipping over $40 · 10% off your first order with code <b>FUEL</b></p>
+<p class="ship-note">Free US shipping over $39 · 10% off your first order with code <b>FUEL</b></p>
 ${description ? `<div class="desc"><h2>Details</h2><p>${esc(description).replace(/\n/g, '<br>')}</p></div>` : ''}</div>
 </section>
 <section class="block"><div class="block-head"><h2>You may also like</h2></div><ul>${related.map(r => `<li><a href="${pathOf(r.slug)}">${esc(r.name)}</a></li>`).join('')}</ul></section>

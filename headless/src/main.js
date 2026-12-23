@@ -49,8 +49,8 @@ function shell() {
   document.body.insertAdjacentHTML('afterbegin', `
     <div class="announce" role="note">${promoLive() ? `
       <a href="#/new-year">New Year Sale: 15% off with code <b>${PROMO.code}</b></a><span class="dot">•</span>
-      <span>Free US shipping over $40</span>` : `
-      <span>Free US shipping over $40</span><span class="dot">•</span>
+      <span>Free US shipping over $39</span>` : `
+      <span>Free US shipping over $39</span><span class="dot">•</span>
       <span>10% off your first order: code <b>FUEL</b></span><span class="dot hide-sm">•</span>
       ${promoSoon() ? '<a class="hide-sm" href="#/new-year">New Year Sale starts Dec 26 →</a>' : '<span class="hide-sm">Secure checkout</span>'}`}
     </div>
@@ -104,7 +104,7 @@ function setCanonical(path) {
 function setMeta(title, description) {
   document.title = title ? `${title} | PRIME FUEL` : 'PRIME FUEL | Performance gear built for more';
   document.querySelector('meta[name="description"]').setAttribute('content',
-    description || 'Performance training apparel and gym gear for men and women. Free US shipping over $40.');
+    description || 'Performance training apparel and gym gear for men and women. Free US shipping over $39.');
 }
 
 function toast(msg, ok = true) {
@@ -150,7 +150,7 @@ async function home() {
       </div>
       <a class="scroll-cue" href="#essentials" aria-label="Scroll to products" data-cue><span></span></a>
     </section>
-    <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $40</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
     ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year"><span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
     <section class="block" id="essentials">
       <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
@@ -163,7 +163,7 @@ async function home() {
       <div class="cat-tiles" data-cats>${NAV.slice(1).map(n => `<a class="cat-tile reveal" href="#/shop/${n.slug}"><span>${n.label}</span></a>`).join('')}</div>
     </section>
     <ul class="trust reveal">
-      <li><b>Free shipping</b> on US orders over $40</li>
+      <li><b>Free shipping</b> on US orders of $39+</li>
       <li><b>10% off</b> your first order: code FUEL</li>
       <li><b>Delivery in ~7 days</b> · <b>${RETURNS_SHORT}</b></li>
     </ul>
@@ -255,7 +255,7 @@ async function shop(slug) {
     const cat = slug ? cats.find(c => c.slug === slug) : null;
     if (slug && !cat) { notFound('That category does not exist.'); return; }
     const title = cat ? cat.name : 'Shop all';
-    setMeta(title, cat?.description || `Shop ${title.toLowerCase()} at PRIME FUEL. Free US shipping over $40.`);
+    setMeta(title, cat?.description || `Shop ${title.toLowerCase()} at PRIME FUEL. Free US shipping over $39.`);
     app.querySelector('[data-title]').textContent = title;
     const top = ['men', 'women', 'accessories', 'footwear', 'clothing', 'the-essentials', 'complete-the-kit'];
     const chips = [{ name: 'All', slug: '' }, ...cats.filter(c => top.includes(c.slug)).sort((a, b) => top.indexOf(a.slug) - top.indexOf(b.slug))];
@@ -333,7 +333,7 @@ async function product(slug) {
         <h1>${esc(p.name)}</h1>
         <button type="button" class="pdp-stars" data-stars hidden></button>
         <p class="pdp-price" data-price>${p.priceFrom ? 'From ' : ''}${esc(p.price)}${p.compareAt ? ` <s>${esc(p.compareAt)}</s>` : ''}</p>
-        <p class="ship-note">Free US shipping over $40 · 10% off your first order with code <b>FUEL</b></p>
+        <p class="ship-note">Free US shipping over $39 · 10% off your first order with code <b>FUEL</b></p>
         ${p.options.map(optionHtml).join('')}
         <div class="qty-row">
           <div class="qty"><button type="button" data-qty="-1" aria-label="Decrease">−</button><span data-qtyval>1</span><button type="button" data-qty="1" aria-label="Increase">+</button></div>
@@ -342,7 +342,7 @@ async function product(slug) {
         <p class="form-msg" data-msg role="alert"></p>
         ${p.description ? `<div class="desc"><h2>Details</h2><p>${esc(p.description).replace(/\n/g, '<br>')}</p></div>` : ''}
         <ul class="pdp-trust">
-          <li><b>US delivery in about 7 days</b>. Free shipping over $40</li>
+          <li><b>US delivery in about 7 days</b>. Free shipping over $39</li>
           <li><b>${RETURNS_SHORT}</b>. <a href="${POLICY_PATH}">See how it works</a></li>
           <li><b>Secure checkout</b>. Card payments processed by Wix</li>
           <li>Questions? <a href="https://checkout.primefuelstore.net/contact">Contact us</a></li>
@@ -487,7 +487,7 @@ async function cartPage() {
         <p><span>Subtotal</span><span>${esc(cart.subtotal)}</span></p>
         ${cart.discount ? `<p class="disc"><span>Discount</span><span>−${esc(cart.discount)}</span></p>` : ''}
         ${cart.total ? `<p class="tot"><span>Estimated total</span><span>${esc(cart.total)}</span></p>` : ''}
-        <p class="muted small">Shipping and taxes are calculated at checkout. Free US shipping on orders over $40.</p>
+        <p class="muted small">Shipping and taxes are calculated at checkout. Free US shipping on orders of $39+.</p>
         <button class="btn btn-wide" data-checkout>Checkout securely</button>
         <p class="form-msg" data-msg role="alert"></p>
       </div>`;
@@ -518,7 +518,7 @@ function notFound(text = 'Page not found.') {
 }
 
 async function newYear() {
-  setMeta('New Year, New Standard', 'Start 2027 strong: home gym gear and training apparel. 15% off with code NEWYEAR15, Dec 26 – Jan 31. Free US shipping over $40.');
+  setMeta('New Year, New Standard', 'Start 2027 strong: home gym gear and training apparel. 15% off with code NEWYEAR15, Dec 26 – Jan 31. Free US shipping over $39.');
   const live = promoLive(), soon = promoSoon();
   const offer = live
     ? `<p class="ny-code">Use code <b>${PROMO.code}</b> at checkout for <b>15% off</b> your order. Ends January 31.</p>`
@@ -538,7 +538,7 @@ async function newYear() {
     <section class="block" id="ny-gym"><div class="block-head reveal"><h2>Build your home gym</h2><a href="#/shop/accessories">All equipment</a></div><div class="grid" data-ny="gym">${skeleton(4)}</div></section>
     <section class="block"><div class="block-head reveal"><h2>Train in style</h2><a href="#/shop/the-essentials">The Essentials</a></div><div class="grid" data-ny="wear">${skeleton(4)}</div></section>
     <ul class="trust reveal">
-      <li><b>Free shipping</b> on US orders over $40</li>
+      <li><b>Free shipping</b> on US orders of $39+</li>
       <li><b>${live ? '15% off' : '10% off'}</b> ${live ? `with code ${PROMO.code}` : 'your first order: code FUEL'}</li>
       <li><b>Secure checkout</b> powered by Wix</li>
     </ul>`;
@@ -562,7 +562,7 @@ async function newYear() {
 }
 
 async function tiktokPicks() {
-  setMeta('As seen on TikTok', 'Every product from our TikTok videos in one place. Free US shipping over $40 and 10% off your first order with code FUEL.');
+  setMeta('As seen on TikTok', 'Every product from our TikTok videos in one place. Free US shipping over $39 and 10% off your first order with code FUEL.');
   const live = promoLive();
   const code = live ? PROMO.code : 'FUEL';
   app.innerHTML = `
@@ -574,7 +574,7 @@ async function tiktokPicks() {
         <span>${live ? '15% off' : '10% off your first order'} · code <b>${code}</b></span>
         <button type="button" class="btn" data-copy="${code}">Copy code</button>
       </div>
-      <p class="muted small">Free US shipping over $40 · US delivery in about 7 days · ${RETURNS_SHORT}</p>
+      <p class="muted small">Free US shipping over $39 · US delivery in about 7 days · ${RETURNS_SHORT}</p>
     </section>
     <section class="block"><div class="grid" data-picks>${skeleton(6)}</div></section>`;
   app.querySelector('[data-copy]').addEventListener('click', e => {
