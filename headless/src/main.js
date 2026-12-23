@@ -1,5 +1,5 @@
 import './style.css';
-import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, playIntro } from './film.js';
+import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro } from './film.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
@@ -145,7 +145,7 @@ async function home() {
     ${scenes.bar(productPath)}
     ${scenes.bands(productPath)}
     ${kitHtml()}
-    ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year"><span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
+    ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year">${rush}<span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
     <section class="block" id="essentials">
       <div class="block-head reveal"><h2>The Essentials</h2><a href="#/shop/the-essentials">View all</a></div>
       <div class="grid rail" data-essentials>${skeleton(4)}</div>

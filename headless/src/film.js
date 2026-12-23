@@ -3,6 +3,10 @@ import './film.css';
 import heroMan from './film/hero-man.webp';
 import bellSide from './film/bell-side.webp';
 import bellEnd from './film/bell-end.webp';
+import fxLines from './film/fx-lines.mp4';
+import fxHit from './film/fx-hit.mp4';
+import fxAura from './film/fx-aura.mp4';
+import fxRush from './film/fx-rush.mp4';
 import dpHandle from './film/dp-handle.webp';
 import dpTray from './film/dp-tray.webp';
 import dpPlate from './film/dp-plate.webp';
@@ -30,7 +34,8 @@ export const SLUGS = {
   board: 'foldable-9-in-1-push-up-board-for-home-gym',
   bell: 'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym',
   bar: 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym',
-  bands: '11-fitness-workout-bands-sports-gym'
+  bands: '11-fitness-workout-bands-sports-gym',
+  wheel: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set'
 };
 // Our own photo leads for products whose first supplier photo is an infographic.
 export const LEADS = { [SLUGS.board]: boardLead, [SLUGS.bell]: bellLead };
@@ -44,24 +49,27 @@ const MUSCLES = [
 
 // The opening turntable: the last word of the slogan, the product and the stage colour change together.
 const TURN = [
-  { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board' },
-  { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand' },
-  { slug: SLUGS.bar, word: 'pull-ups.', name: 'Pull-Up Bar', src: heroBar, w: 743, h: 1129, alt: 'Man doing a pull-up on the wall-mounted bar' }
+  { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board', tone: 'dark' },
+  { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand', tone: 'lime' },
+  { slug: SLUGS.bar, word: 'pull-ups.', name: 'Pull-Up Bar', src: heroBar, w: 743, h: 1129, alt: 'Man doing a pull-up on the wall-mounted bar', tone: 'light' },
+  { slug: SLUGS.bands, word: 'anywhere.', name: 'Resistance Bands', src: kitBands, w: 432, h: 408, alt: 'Resistance band set in use', tone: 'lime' },
+  { slug: SLUGS.wheel, word: 'core.', name: 'Ab Wheel Set', src: kitWheel, w: 620, h: 561, alt: 'Ab wheel with handles', tone: 'light' }
 ];
 const buy = (slug, path, label) => `<div class="f-buy"><a class="btn" href="${path(slug)}">${label}</a><span class="f-price" data-price-for="${slug}"></span></div>`;
 
 // The ten plates that make up the dumbbell (supplier data: 0.6, 1.2, 2.2, 3.2 and 3.4 kg, two of each) and their relative size.
 const PLATES = [['1.3', .72], ['2.6', .8], ['4.9', .94], ['7.1', 1], ['7.5', 1]];
 export const kitArt = `<img class="ka ka-wheel" src="${kitWheel}" alt="Ab wheel" loading="lazy"><img class="ka ka-bands" src="${kitBands}" alt="Resistance band set" loading="lazy"><img class="ka ka-board" src="${kitBoard}" alt="Push-up board" loading="lazy">`;
+export const rush = `<video class="rush" src="${fxRush}" muted loop playsinline autoplay preload="none" aria-hidden="true"></video>`;
 export const drift = (k, cls) => `<img class="drift ${cls}" data-drift="${k}" src="${cls.includes('hd') ? dpHandle : dpPlate}" alt="" loading="lazy">`;
 
 export const scenes = {
   hero: path => `
-    <section class="scene s-hero" data-scene data-turn data-s="0" aria-label="PRIME FUEL">
+    <section class="scene s-hero" data-scene data-turn data-s="0" data-tone="dark" aria-label="PRIME FUEL">
       <div class="pin">
-        <div class="stage-bg bg0" aria-hidden="true"></div><div class="stage-bg bg1" aria-hidden="true"></div><div class="stage-bg bg2" aria-hidden="true"></div>
+        ${TURN.map((x, i) => `<div class="stage-bg bg-${x.tone}${i ? '' : ' on'}" aria-hidden="true"></div>`).join('')}
         <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
-        <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}" style="--d:${i === 2 ? -1 : i}" ${i ? 'aria-hidden="true"' : ''}><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div>`).join('')}</div>
+        <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${i > 2 ? i - 5 : i}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
           <div class="hero-cta"><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn btn-ghost" href="#/shop">Shop all</a></div>
@@ -93,9 +101,7 @@ export const scenes = {
   bar: (path, buyable = true) => `
     <section class="scene s-bar" data-scene aria-label="Pull-up bar">
       <div class="pin">
-        <div class="bar-kick"><div class="bar-shot"><img class="bar-room" src="${barRoom}" width="1300" height="1300" alt="" loading="lazy"><img class="bar-man" src="${barMan}" width="1300" height="1300" alt="Man doing a pull-up on the wall-mounted bar at home" loading="lazy"></div></div>
-        <div class="bar-flash" aria-hidden="true"></div>
-        <p class="reps" aria-live="polite"><b data-reps>0</b> <span data-reps-label>reps. Tap him.</span></p>
+        <div class="bar-kick"><div class="bar-shot"><img class="bar-room" src="${barRoom}" width="1300" height="1300" alt="" loading="lazy"><video class="aura" src="${fxAura}" muted loop playsinline autoplay preload="none" aria-hidden="true"></video><img class="bar-man" src="${barMan}" width="1300" height="1300" alt="Man doing a pull-up on the wall-mounted bar at home" loading="lazy"></div></div>
         <div class="f-copy"><h2>Your wall is<br>the gym now.</h2><p>Pull-ups, chin-ups and hanging core work. It mounts once and takes no floor space.</p>${buyable ? buy(SLUGS.bar, path, 'Get the bar') : ''}</div>
       </div>
     </section>`,
@@ -108,7 +114,7 @@ export const scenes = {
       </div>
     </section>`
 };
-export const sceneFor = slug => Object.keys(SLUGS).find(k => SLUGS[k] === slug);
+export const sceneFor = slug => Object.keys(SLUGS).find(k => SLUGS[k] === slug && scenes[k]);
 
 // Battery saver and "reduce motion" ask for a still page. We honour that, keep every touch gesture working,
 // and offer a button to turn the motion on (remembered on this device).
@@ -131,7 +137,7 @@ function setMuscle(el, id) {
 function dragX(el, { move, end, tap }) {
   let x0 = null, y0 = 0, on = false;
   const stop = (e, ok) => { if (x0 === null) return; const dx = e.clientX - x0, was = on; x0 = null; on = false; if (was) end?.(ok ? dx : 0); else if (ok && Math.hypot(dx, e.clientY - y0) < 9) tap?.(e); };
-  el.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; x0 = e.clientX; y0 = e.clientY; });
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.target.closest('a,button')) return; x0 = e.clientX; y0 = e.clientY; });
   el.addEventListener('pointermove', e => {
     if (x0 === null) return;
     const dx = e.clientX - x0;
@@ -142,7 +148,23 @@ function dragX(el, { move, end, tap }) {
   el.addEventListener('pointercancel', e => stop(e, false));
 }
 
-// Everything on stage leans toward the mouse; on phones that report it, toward the way the phone is tilted.
+// Phones: only listens (passive), so the page always scrolls normally.
+function flick(el, { side, tap }) {
+  let a = null;
+  el.addEventListener('touchstart', e => { const p = e.changedTouches[0]; a = e.touches.length > 1 || e.target.closest('a,button') ? null : { x: p.clientX, y: p.clientY, s: scrollY, t: Date.now() }; }, { passive: true });
+  const end = e => {
+    if (!a) return;
+    const p = e.changedTouches[0], dx = p.clientX - a.x, dy = p.clientY - a.y, moved = Math.abs(scrollY - a.s) > 6, dt = Date.now() - a.t; a = null;
+    if (moved || dt > 700) return;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 2) side?.(dx); else if (Math.hypot(dx, dy) < 8) tap?.();
+  };
+  el.addEventListener('touchend', end, { passive: true });
+  let last = null; // some browsers cancel a sideways touch instead of ending it
+  el.addEventListener('touchmove', e => { last = e.changedTouches[0]; }, { passive: true });
+  el.addEventListener('touchcancel', () => { if (last) end({ changedTouches: [last] }); a = last = null; }, { passive: true });
+}
+
+// Everything on stage leans toward the mouse.
 const aim = { x: 0, y: 0, tx: 0, ty: 0, on: false };
 function lean() {
   aim.x += (aim.tx - aim.x) * .09; aim.y += (aim.ty - aim.y) * .09;
@@ -150,29 +172,63 @@ function lean() {
   if (Math.abs(aim.tx - aim.x) + Math.abs(aim.ty - aim.y) > .004) requestAnimationFrame(lean); else aim.on = false;
 }
 const aimAt = (x, y) => { aim.tx = Math.max(-1, Math.min(1, x)); aim.ty = Math.max(-1, Math.min(1, y)); if (!aim.on && live.length) { aim.on = true; requestAnimationFrame(lean); } };
-addEventListener('pointermove', e => aimAt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
-let tilt0 = null;
-addEventListener('deviceorientation', e => { if (e.gamma === null) return; tilt0 ??= { g: e.gamma, b: e.beta }; tilt0.g += (e.gamma - tilt0.g) * .01; tilt0.b += (e.beta - tilt0.b) * .01; aimAt((e.gamma - tilt0.g) / 16, (e.beta - tilt0.b) / 16); });
-
-// Opening: the logo's barbell gets loaded, then the plates pull the screen apart. Home page only, once per visit, tap to skip.
+addEventListener('pointermove', e => e.pointerType === 'mouse' && aimAt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
+// Opening, home page only, once per visit, tap to skip: the gear flies at the camera, one plate stays, turns into a lime
+// disc that floods the screen, the logo lands on it and climbs to the header while a round window opens on the products.
+const LOGO = `<svg viewBox="0 0 600 200" aria-hidden="true"><g class="lg-bar"><rect x="98" y="94" width="150" height="12"/><rect x="352" y="94" width="150" height="12"/></g>${[[166, 20, 170], [142, 20, 132], [120, 18, 92]].map(([x, w, h], i) => `<g class="lg-p lg-l" style="--i:${i}"><rect x="${x}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g><g class="lg-p lg-r" style="--i:${i}"><rect x="${600 - x - w}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g>`).join('')}</svg><b>PF</b>`;
 export function playIntro() {
-  const KEY = 'pf_intro';
+  const KEY = 'pf_open';
   try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
   if (isStill()) return;
-  const el = document.createElement('div');
-  el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<div class="ih ih-l"><div class="iw"><svg viewBox="0 0 600 200" aria-hidden="true"><rect class="ibar" x="98" y="94" width="150" height="12" fill="#c6ff00"/><rect class="ip ip0" x="166" y="15.0" width="20" height="170" rx="3" fill="#c6ff00"/><rect class="ip ip1" x="142" y="34.0" width="20" height="132" rx="3" fill="#d5d7d0"/><rect class="ip ip2" x="120" y="54.0" width="18" height="92" rx="3" fill="#8a8c86"/></svg></div></div><div class="ih ih-r"><div class="iw"><svg viewBox="0 0 600 200" aria-hidden="true"><rect class="ibar" x="352" y="94" width="150" height="12" fill="#c6ff00"/><rect class="ip ip0" x="414" y="15.0" width="20" height="170" rx="3" fill="#c6ff00"/><rect class="ip ip1" x="438" y="34.0" width="20" height="132" rx="3" fill="#d5d7d0"/><rect class="ip ip2" x="462" y="54.0" width="18" height="92" rx="3" fill="#8a8c86"/></svg></div></div><div class="ilogo"><b>PF</b><span>Prime Fuel</span></div>`;
-  document.body.append(el);
-  document.documentElement.classList.add('intro-on');
-  const open = () => { if (el.classList.contains('open')) return; el.classList.add('open'); document.documentElement.classList.remove('intro-on'); setTimeout(() => el.remove(), 900); };
-  const t = setTimeout(open, 1650);
-  el.addEventListener('pointerdown', () => { clearTimeout(t); open(); });
-  addEventListener('wheel', open, { once: true, passive: true }); addEventListener('keydown', open, { once: true });
+  const root = document.documentElement, el = document.createElement('div');
+  el.className = 'intro';
+  const bits = [dpPlate, kitWheel, bellSide, dpPlate, kitBoard, dpHandle, dpPlate, kitBands, bellEnd, dpPlate, dpHandle, kitWheel, dpPlate, kitBoard, bellSide, dpPlate, kitBands, dpPlate];
+  el.innerHTML = `<div class="in-dark"><video src="${fxLines}" muted loop playsinline autoplay></video><div class="in-sky">${bits.map(s => `<img class="in-bit" src="${s}" alt="">`).join('')}</div><img class="in-plate" src="${dpPlate}" alt=""></div><div class="in-lime"></div><video class="in-hit" src="${fxHit}" muted playsinline preload="auto"></video><div class="in-logo">${LOGO}</div><button type="button" class="in-skip">Skip intro</button>`;
+  document.body.append(el); root.classList.add('intro-on');
+  let done = false; const anims = [];
+  const A = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o }); anims.push(a); return a; };
+  const finish = () => { if (done) return; done = true; root.classList.remove('intro-on'); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).onfinish = () => el.remove(); };
+  el.addEventListener('click', finish); addEventListener('keydown', finish, { once: true });
+  setTimeout(finish, 7500); // never trap anyone
+  const q = s => el.querySelector(s), imgs = [...el.querySelectorAll('img')];
+  Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1500))]).then(() => {
+    if (done) return;
+    const R = Math.max(innerWidth, innerHeight);
+    imgs.slice(0, -1).forEach((b, i) => { // golden-angle spray, from the vanishing point past the camera
+      const ang = i * 2.39996, far = R * (.62 + (i % 3) * .16), x = Math.cos(ang) * far, y = Math.sin(ang) * far, spin = (i % 2 ? 1 : -1) * (160 + i * 14);
+      A(b, [{ transform: `translate(-50%,-50%) translate(${x * .05}px,${y * .05}px) scale(.05) rotate(0deg)`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate(-50%,-50%) translate(${x * .26}px,${y * .26}px) scale(.42) rotate(${spin * .55}deg)`, opacity: 1, offset: .58 }, { transform: `translate(-50%,-50%) translate(${x * 1.25}px,${y * 1.25}px) scale(1.9) rotate(${spin}deg)`, opacity: 1 }], { duration: 1150, delay: i * 62, easing: 'cubic-bezier(.45,0,.75,.6)' });
+    });
+    const T = 1350; // the one that stays
+    A(q('.in-plate'), [{ transform: 'translate(-50%,-50%) scale(.04) rotateY(0deg)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(1) rotateY(540deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(.42) rotateY(990deg)', opacity: 1 }], { duration: 1250, delay: T - 350, easing: 'cubic-bezier(.3,.1,.3,1)' });
+    const lime = q('.in-lime'), D = T + 860;
+    A(lime, [{ clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(38px at 50% 50%)', offset: .3, easing: 'cubic-bezier(.7,0,.2,1)' }, { clipPath: `circle(${R}px at 50% 50%)` }], { duration: 720, delay: D });
+    setTimeout(() => { if (!done) q('.in-hit').play().catch(() => {}); }, D + 40); A(q('.in-hit'), [{ opacity: .9 }, { opacity: 0 }], { duration: 460, delay: D + 60, fill: 'forwards' });
+    const L = D + 520, logo = q('.in-logo');
+    A(logo, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2) rotateY(-180deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotateY(0deg)', offset: .75 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 520, delay: L, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    el.querySelectorAll('.lg-p').forEach(g => { const i = Number(g.style.getPropertyValue('--i')), s = g.classList.contains('lg-l') ? -1 : 1; A(g, [{ transform: `translateX(${s * 260}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: L + 260 + i * 110, easing: 'cubic-bezier(.5,0,.2,1.4)' }); });
+    setTimeout(() => { // logo climbs to the header, the window opens on the products
+      if (done) return;
+      const to = document.querySelector('.header .logo')?.getBoundingClientRect(), from = logo.getBoundingClientRect();
+      if (to) A(logo, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(-50%,-50%) translate(${to.left + 32 - innerWidth / 2}px,${to.top + to.height / 2 - innerHeight / 2}px) scale(${(64 / from.width).toFixed(3)})`, opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.6,0,.2,1)' });
+      q('.in-dark').remove(); q('.in-skip').remove(); lime.getAnimations().forEach(a => a.cancel()); lime.style.clipPath = 'none';
+      const cy = innerHeight * .58, t0 = performance.now() + 140;
+      (function hole(now) {
+        if (done) return;
+        const k = Math.max(0, Math.min(1, (now - t0) / 780)), s = k < .45 ? .24 * (1 - (1 - k / .45) ** 3) : .24 + .76 * ((k - .45) / .55) ** 2.2, rad = s * R * 1.05;
+        const m = `radial-gradient(circle at 50% ${cy}px, transparent ${rad}px, #000 ${rad + 1.5}px)`; lime.style.webkitMaskImage = m; lime.style.maskImage = m;
+        if (k < 1) requestAnimationFrame(hole); else { done = true; root.classList.remove('intro-on'); el.remove(); }
+      })(performance.now());
+    }, L + 1150);
+  });
 }
 
 function startTouch(root) {
   const board = root.querySelector('[data-board]');
-  if (board) dragX(board.querySelector('.b-stage'), { move() {}, end(dx) { if (Math.abs(dx) < 30) return; const i = MUSCLES.findIndex(m => m.id === board.dataset.m); setMuscle(board, MUSCLES[(i + (dx < 0 ? 1 : 3)) % 4].id); }, tap(e) { const i = MUSCLES.findIndex(m => m.id === board.dataset.m); setMuscle(board, MUSCLES[(i + 1) % 4].id); } });
+  if (board) {
+    const next = n => { const i = MUSCLES.findIndex(m => m.id === board.dataset.m); setMuscle(board, MUSCLES[(i + n + 4) % 4].id); };
+    const g = { side: dx => next(dx < 0 ? 1 : -1), tap: () => next(1) };
+    flick(board.querySelector('.b-stage'), g); dragX(board.querySelector('.b-stage'), { end: dx => Math.abs(dx) > 30 && g.side(dx), tap: g.tap });
+  }
 
   const bell = root.querySelector('.s-bell');
   if (bell) {
@@ -181,20 +237,6 @@ function startTouch(root) {
     dragX(bell.querySelector('.pin'), {
       move(dx) { if (!bell.dataset.hold) { from = read(); bell.dataset.hold = '1'; } paintBell(bell, ticks, Math.min(1, Math.max(0, from + dx / (innerWidth * .75)))); },
       end() { bell.dataset.hold = '2'; bell.dataset.y = scrollY; }
-    });
-  }
-
-  const bar = root.querySelector('.s-bar');
-  if (bar) {
-    const out = bar.querySelector('[data-reps]'); let n = 0;
-    bar.querySelector('.pin').addEventListener('click', e => {
-      if (e.target.closest('a')) return;
-      n = n >= 10 ? 1 : n + 1; out.textContent = n;
-      bar.querySelector('[data-reps-label]').textContent = n === 1 ? 'rep' : n === 10 ? 'reps. Done.' : 'reps';
-      const o = { duration: 620, easing: 'cubic-bezier(.3,0,.2,1)' };
-      if (!isStill()) { bar.querySelector('.bar-kick').animate([{ transform: 'none' }, { transform: 'translateY(5.5%) scale(1.03)', offset: .4 }, { transform: 'none' }], o); }
-      bar.querySelector('.bar-flash').animate([{ opacity: .5 }, { opacity: 0 }], { duration: 420 });
-      out.parentElement.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
     });
   }
 
@@ -220,19 +262,21 @@ function turnTo(el, i) {
   const cur = Number(el.dataset.s); if (i === cur) return;
   el.dataset.s = i;
   el.querySelectorAll('.hero-item').forEach((it, k) => {
-    const d = ((k - i + n + 1) % n) - 1; const jump = Math.abs(d - Number(it.style.getPropertyValue('--d'))) > 1;
+    const d = ((k - i + n + 2) % n) - 2; const jump = Math.abs(d - Number(it.style.getPropertyValue('--d'))) > 1;
     if (jump) it.style.transition = 'none'; // the one that wraps round the back must not cross the stage
     it.style.setProperty('--d', d);
     if (jump) { it.offsetWidth; it.style.transition = ''; if (!isStill()) it.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], 900); }
+    it.classList.toggle('cur', !d);
     d ? it.setAttribute('aria-hidden', 'true') : it.removeAttribute('aria-hidden');
   });
+  el.dataset.tone = TURN[i].tone; el.querySelectorAll('.stage-bg').forEach((b, k) => b.classList.toggle('on', k === i));
   const w = el.querySelector('[data-hero-word]');
   w.innerHTML = [...TURN[i].word].map((c, k) => `<i style="--k:${k}">${c}</i>`).join('');
   const now = el.querySelector('[data-hero-now]'); now.href = pathOf(TURN[i].slug);
   now.querySelector('[data-hero-name]').textContent = TURN[i].name;
   const pr = now.querySelector('[data-hero-price]'); pr.dataset.priceFor = TURN[i].slug; pr.textContent = priceMap.get(TURN[i].slug) || '';
   el.querySelectorAll('[data-go]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-  document.body.classList.toggle('stage-light', i !== 0);
+  document.body.classList.toggle('stage-light', TURN[i].tone !== 'dark');
 }
 function startTurn(el, path) {
   pathOf = path; clearInterval(turnTimer); document.body.classList.remove('stage-light');
@@ -245,8 +289,9 @@ function startTurn(el, path) {
     end(dx) { orbit.classList.remove('held'); orbit.style.setProperty('--drag', 0); if (Math.abs(dx) > 40) go(at() + (dx < 0 ? 1 : -1), true); },
     tap() { go(at() + 1, true); }
   });
+  flick(el.querySelector('.pin'), { side: dx => go(at() + (dx < 0 ? 1 : -1), true), tap: () => go(at() + 1, true) });
   if (isStill()) return;
-  turnTimer = setInterval(() => { if (!el.isConnected) return clearInterval(turnTimer); if (!document.hidden && scrollY < innerHeight * .25) go(at() + 1); }, 3800);
+  turnTimer = setInterval(() => { if (!el.isConnected) return clearInterval(turnTimer); if (!document.hidden && !document.documentElement.classList.contains('intro-on') && scrollY < innerHeight * .25) go(at() + 1); }, 3800);
 }
 
 function frame() {
@@ -279,6 +324,7 @@ export function startFilm(root, path = s => s) {
   root.querySelectorAll('[data-board] .b-keys button').forEach(b => b.addEventListener('click', () => setMuscle(b.closest('[data-board]'), b.dataset.m)));
   const turn = root.querySelector('[data-turn]'); if (turn) startTurn(turn, path);
   startTouch(root);
+  root.querySelectorAll('video').forEach(v => { v.muted = true; if (isStill()) { v.removeAttribute('autoplay'); return; } new IntersectionObserver(([x]) => x.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '20%' }).observe(v); });
   drifts = isStill() ? [] : [...root.querySelectorAll('[data-drift]')].map(el => ({ el, box: el.parentElement, k: Number(el.dataset.drift) }));
   if (isStill()) { live.forEach(s => { s.el.classList.add('still', 'full'); s.ticks?.forEach(t => t.classList.add('on')); }); live = []; return; }
   frame();
