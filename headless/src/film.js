@@ -8,6 +8,15 @@ import wGreen from './film/w-mint.webp';
 import wOrange from './film/w-orange.webp';
 import wGrey from './film/w-grey.webp';
 import fxRush from './film/fx-rush.mp4';
+import whMango from './film/wh-mango.webp';
+import whCookie from './film/wh-cookie.webp';
+import whCoco from './film/wh-coco.webp';
+import whVanilla from './film/wh-vanilla.webp';
+import inOrange from './film/in-orange.webp';
+import inCookie from './film/in-cookie.webp';
+import inCoco from './film/in-coco.webp';
+import inPine from './film/in-pine.webp';
+import inVanilla from './film/in-vanilla.webp';
 import dpHandle from './film/dp-handle.webp';
 import dpTray from './film/dp-tray.webp';
 import dpPlate from './film/dp-plate.webp';
@@ -34,6 +43,7 @@ export const SLUGS = {
   flow: 'fit-flow-set',
   pants: 'peach-fit-yoga-pants',
   bands: '11-fitness-workout-bands-sports-gym',
+  whey: 'ascent-clear-whey-protein-isolate-orange-mango',
   wheel: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set'
 };
 // Our own photo leads for products whose first supplier photo is an infographic.
@@ -51,7 +61,7 @@ const TURN = [
   { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board', tone: 'dark' },
   { slug: SLUGS.flow, word: 'flow.', name: 'Fit Flow Set', src: wFlow, w: 556, h: 1000, alt: 'Woman in the black Fit Flow training set', tone: 'lime' },
   { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand', tone: 'light' },
-  { slug: SLUGS.bands, word: 'anywhere.', name: 'Resistance Bands', src: kitBands, w: 432, h: 408, alt: 'Resistance band set in use', tone: 'lime' },
+  { slug: SLUGS.whey, word: 'flavor.', name: 'Orange Mango Whey', src: whMango, w: 937, h: 900, alt: 'Ascent orange mango whey with fresh oranges and mango', tone: 'lime' },
   { slug: SLUGS.wheel, word: 'core.', name: 'Ab Wheel Set', src: kitWheel, w: 620, h: 561, alt: 'Ab wheel with handles', tone: 'light' }
 ];
 const COLORS = [
@@ -59,6 +69,15 @@ const COLORS = [
   { name: 'Orange', hex: '#ff9a63', src: wOrange, w: 368 },
   { name: 'Grey', hex: '#c9cbca', src: wGrey, w: 400 }
 ];
+// Whey bar: facts come from the front label of each product.
+const FLAVORS = [
+  { slug: SLUGS.whey, word: 'Mango', name: 'Orange Mango', brand: 'Ascent Clear Whey', fact: '20 g of protein per scoop', src: whMango, w: 937, h: 900, bits: [inOrange, inOrange, inOrange, inOrange, inOrange] },
+  { slug: 'dux-nutrition-fresh-whey-pineapple-coconut-20g-of-protein-per-serving-am', word: 'Coconut', name: 'Pineapple Coconut', brand: 'DUX Fresh Whey', fact: '20 g of protein per serving', src: whCoco, w: 831, h: 803, bits: [inCoco, inPine, inPine, inCoco, inPine] },
+  { slug: 'ronnie-coleman-signature-series-pro-antium-whey-protein-powder-with-bcaa-s-and', word: 'Cookie', name: 'Double Chocolate', brand: 'Pro-Antium by Ronnie Coleman', fact: '30 g of protein, with real cookie pieces', src: whCookie, w: 1043, h: 900, bits: [inCookie, inCookie, inCookie, inCookie, inCookie] },
+  { slug: 'redcon1-isotope-100-whey-isolate-vanilla-keto-friendly-whey-protein-powder', word: 'Vanilla', name: 'Vanilla', brand: 'REDCON1 Isotope', fact: '25 g of protein, 0 g of sugar', src: whVanilla, w: 629, h: 871, bits: [inVanilla, inVanilla, inVanilla, inVanilla, inVanilla] }
+];
+const WAVE = 'M0 60 C 90 20 180 20 270 56 S 450 96 540 60 S 720 20 810 56 S 990 96 1080 60 S 1260 20 1350 56 S 1530 96 1620 60 S 1800 20 1890 56 S 2070 96 2160 60 V 400 H 0 Z';
+const DRIP = 'M0 0 H1200 V46 C1180 46 1172 60 1170 92 C1168 150 1128 150 1126 96 C1124 62 1106 58 1088 60 C1064 62 1062 96 1060 170 C1058 236 1012 236 1010 172 C1008 90 1000 62 972 60 C944 58 940 84 938 116 C936 160 900 160 898 116 C896 74 880 58 848 60 C812 62 808 110 806 206 C804 282 752 282 750 208 C748 104 740 62 706 58 C676 56 670 78 668 104 C666 144 630 144 628 104 C626 70 610 56 580 58 C544 60 540 100 538 154 C536 214 492 214 490 154 C488 92 480 60 448 58 C416 56 412 96 410 184 C408 256 358 256 356 184 C354 96 346 60 316 58 C288 56 284 80 282 112 C280 156 244 156 242 112 C240 72 226 58 198 60 C166 62 162 90 160 136 C158 192 114 192 112 136 C110 84 100 58 72 58 C48 58 44 70 42 88 C40 118 10 116 8 86 C6 66 4 50 0 48 Z';
 const buy = (slug, path, label) => `<div class="f-buy"><a class="btn" href="${path(slug)}">${label}</a><span class="f-price" data-price-for="${slug}"></span></div>`;
 
 // The ten plates that make up the dumbbell (supplier data: 0.6, 1.2, 2.2, 3.2 and 3.4 kg, two of each) and their relative size.
@@ -112,6 +131,22 @@ export const scenes = {
           ${buyable ? buy(SLUGS.pants, path, 'See all colors') : ''}</div>
       </div>
     </section>`,
+  whey: path => `
+    <section class="scene s-whey" data-scene data-whey data-w="0" aria-label="Whey protein flavors">
+      <div class="pin">
+        <svg class="w-drip" viewBox="0 0 1200 290" preserveAspectRatio="none" aria-hidden="true"><path d="${DRIP}"/></svg>
+        <div class="w-word" aria-hidden="true"><span data-w-word>${FLAVORS[0].word}</span></div>
+        <div class="w-bits back" aria-hidden="true"><img data-bit="0" src="${FLAVORS[0].bits[0]}" alt=""><img data-bit="1" src="${FLAVORS[0].bits[1]}" alt=""></div>
+        <div class="w-tub">${FLAVORS.map((f, i) => `<img class="${i ? '' : 'on'}" src="${f.src}" width="${f.w}" height="${f.h}" alt="${i ? '' : `${f.brand}, ${f.name}`}" loading="lazy">`).join('')}</div>
+        <div class="w-pool" aria-hidden="true"><svg class="w-wave a" viewBox="0 0 2160 400" preserveAspectRatio="none"><path d="${WAVE}"/></svg><svg class="w-wave b" viewBox="0 0 2160 400" preserveAspectRatio="none"><path d="${WAVE}"/></svg></div>
+        <div class="w-bits" aria-hidden="true"><img data-bit="2" src="${FLAVORS[0].bits[2]}" alt=""><img data-bit="3" src="${FLAVORS[0].bits[3]}" alt=""><img data-bit="4" src="${FLAVORS[0].bits[4]}" alt=""></div>
+        <div class="w-copy">
+          <div><h2 data-w-name>${FLAVORS[0].name}</h2><p><b data-w-brand>${FLAVORS[0].brand}</b><br><span data-w-fact>${FLAVORS[0].fact}</span></p></div>
+          <div><div class="w-keys" role="group" aria-label="Choose a flavor">${FLAVORS.map((f, i) => `<button type="button" data-flavor="${i}" data-slug="${f.slug}" aria-pressed="${!i}">${f.word}</button>`).join('')}</div>
+          <div class="f-buy"><a class="btn" data-w-link href="${path(FLAVORS[0].slug)}">Get this flavor</a><span class="f-price" data-w-price data-price-for="${FLAVORS[0].slug}"></span></div></div>
+        </div>
+      </div>
+    </section>`,
   bands: (path, buyable = true) => `
     <section class="scene s-bands" data-scene aria-label="Resistance bands">
       <div class="pin">
@@ -160,6 +195,44 @@ function startColors(el) {
   flick(st, g); dragX(st, { end: dx => Math.abs(dx) > 30 && g.side(dx), tap: g.tap });
   if (isStill()) return;
   new IntersectionObserver(([x]) => { clearInterval(timer); if (x.isIntersecting && !by) timer = setInterval(() => setColor(el, at() + 1), 2400); }, { threshold: .4 }).observe(el);
+}
+
+// Whey bar: the old tub sinks, the new one bursts up out of its own flavor, the ingredients rain in.
+function setFlavor(el, i, path) {
+  const n = FLAVORS.length, off = k => el.querySelector(`[data-flavor="${k}"]`).hidden;
+  i = (i + n) % n; for (let g = 0; g < n && off(i); g++) i = (i + 1) % n;
+  const was = Number(el.dataset.w); if (i === was) return;
+  const f = FLAVORS[i], q = s => el.querySelector(s), tubs = el.querySelectorAll('.w-tub img'), move = !isStill();
+  el.dataset.w = i;
+  tubs.forEach((t, k) => t.classList.toggle('on', k === i));
+  if (move) {
+    tubs[was].animate([{ transform: 'translate(-50%,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(-50%,85%) rotate(-14deg)', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.6,0,.9,.4)' });
+    tubs[i].animate([{ transform: 'translate(-50%,95%) rotate(16deg)', opacity: 1 }, { transform: 'translate(-50%,-9%) rotate(-3deg)', opacity: 1, offset: .62 }, { transform: 'translate(-50%,2%) rotate(1deg)', opacity: 1, offset: .84 }, { transform: 'translate(-50%,0) rotate(0deg)', opacity: 1 }], { duration: 1150, delay: 330, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
+    q('.w-drip').animate([{ transform: 'scaleY(.12)' }, { transform: 'scaleY(1.1)', offset: .8 }, { transform: 'scaleY(1)' }], { duration: 1900, easing: 'cubic-bezier(.25,.6,.3,1)' });
+    q('.w-pool').animate([{ transform: 'none' }, { transform: 'translateY(-5%)', offset: .42 }, { transform: 'translateY(1.5%)', offset: .72 }, { transform: 'none' }], { duration: 1300, delay: 260, easing: 'ease-in-out' });
+    q('[data-w-word]').animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 620, delay: 300, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  el.querySelectorAll('[data-bit]').forEach((b, k) => {
+    const swap = () => { b.src = f.bits[k]; };
+    if (!move) return swap();
+    const s = k % 2 ? 1 : -1;
+    b.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 45svh', rotate: `${s * 90}deg`, opacity: 0 }], { duration: 380, easing: 'ease-in' }).onfinish = () => {
+      swap();
+      b.animate([{ translate: `${-s * 10}vw -75svh`, rotate: `${-s * 260}deg`, opacity: 1 }, { translate: '0 3svh', rotate: `${s * 14}deg`, opacity: 1, offset: .74 }, { translate: '0 0', rotate: '0deg', opacity: 1 }], { duration: 1000 + k * 110, delay: k * 90, easing: 'cubic-bezier(.35,.1,.3,1)', fill: 'backwards' });
+    };
+  });
+  q('[data-w-word]').textContent = f.word; q('[data-w-name]').textContent = f.name; q('[data-w-brand]').textContent = f.brand; q('[data-w-fact]').textContent = f.fact;
+  const link = q('[data-w-link]'), pr = q('[data-w-price]'); link.href = path(f.slug); pr.dataset.priceFor = f.slug; pr.textContent = priceMap.get(f.slug) || '';
+  el.querySelectorAll('[data-flavor]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+}
+function startWhey(el, path) {
+  let timer = 0, by = false, last = 0;
+  const at = () => Number(el.dataset.w), go = i => { if (Date.now() - last < 700) return; last = Date.now(); by = true; clearInterval(timer); setFlavor(el, i, path); };
+  el.querySelectorAll('[data-flavor]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.flavor))));
+  const g = { side: dx => go(at() + (dx < 0 ? 1 : -1)), tap: () => go(at() + 1) }, st = el.querySelector('.w-tub');
+  flick(st, g); dragX(st, { end: dx => Math.abs(dx) > 30 && g.side(dx), tap: g.tap });
+  if (isStill()) return;
+  new IntersectionObserver(([x]) => { clearInterval(timer); if (x.isIntersecting && !by) timer = setInterval(() => !document.hidden && setFlavor(el, at() + 1, path), 4200); }, { threshold: .4 }).observe(el);
 }
 
 function dragX(el, { move, end, tap }) {
@@ -354,6 +427,7 @@ export function startFilm(root, path = s => s) {
   root.querySelectorAll('[data-board] .b-keys button').forEach(b => b.addEventListener('click', () => setMuscle(b.closest('[data-board]'), b.dataset.m)));
   const turn = root.querySelector('[data-turn]'); if (turn) startTurn(turn, path);
   startTouch(root);
+  const whey = root.querySelector('[data-whey]'); if (whey) startWhey(whey, path);
   const colors = root.querySelector('[data-colors]'); if (colors) startColors(colors);
   root.querySelectorAll('video').forEach(v => { v.muted = true; if (isStill()) { v.removeAttribute('autoplay'); return; } new IntersectionObserver(([x]) => x.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '20%' }).observe(v); });
   drifts = isStill() ? [] : [...root.querySelectorAll('[data-drift]')].map(el => ({ el, box: el.parentElement, k: Number(el.dataset.drift) }));
@@ -364,6 +438,7 @@ export function startFilm(root, path = s => s) {
 export function fillPrices(root, products) {
   const by = new Map(products.map(p => [p.slug, p]));
   products.forEach(p => priceMap.set(p.slug, p.inStock ? `${p.priceFrom ? 'From ' : ''}${p.price}` : 'Sold out'));
+  if (products.length) root.querySelectorAll('[data-flavor]').forEach(b => { b.hidden = !by.has(b.dataset.slug); }); // only flavors the store sells
   root.querySelectorAll('[data-price-for]').forEach(el => {
     const p = by.get(el.dataset.priceFor);
     if (!p) return;

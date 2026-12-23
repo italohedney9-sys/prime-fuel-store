@@ -143,7 +143,7 @@ async function home() {
     ${scenes.board(productPath)}
     ${scenes.bell(productPath)}
     ${scenes.pants(productPath)}
-    ${scenes.bands(productPath)}
+    ${scenes.whey(productPath)}
     ${kitHtml()}
     ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year">${rush}<span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
     <section class="block" id="essentials">
