@@ -1,5 +1,5 @@
 import './style.css';
-import { scenes, sceneFor, startFilm, fillPrices, LEADS } from './film.js';
+import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, playIntro } from './film.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
@@ -136,6 +136,7 @@ function errorBlock(msg) {
 // ---------------------------------------------------------------- pages
 async function home() {
   setMeta('', '');
+  playIntro();
   app.innerHTML = `
     ${scenes.hero(productPath)}
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
@@ -195,7 +196,7 @@ async function home() {
 
 let revealObs = null;
 function observeReveals() {
-  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!('IntersectionObserver' in window) || isStill()) {
     document.querySelectorAll('.reveal, .grid .card').forEach(el => el.classList.add('in'));
     return;
   }
@@ -667,7 +668,8 @@ function kitHtml() {
       <button type="button" class="btn" data-kit-add>Add the kit to cart</button>
       <p class="form-msg" data-kit-msg role="status"></p>
     </div>
-    <div class="kit-imgs" data-kit-imgs></div>
+    <div class="kit-art">${kitArt}</div>
+    ${drift(-.28, 'k1')}${drift(.34, 'k2')}
   </section>`;
 }
 
@@ -695,7 +697,6 @@ async function wireKit(root) {
     const by = new Map(products.map(p => [p.slug, p]));
     const items = KIT.map(k => by.get(k.slug)).filter(Boolean);
     const total = items.reduce((s, p) => s + priceNum(p.price), 0);
-    el.querySelector('[data-kit-imgs]').innerHTML = items.map(p => `<img src="${LEADS[p.slug] || p.image}" alt="${esc(p.name)}" loading="lazy">`).join('');
     if (total) el.querySelector('[data-kit-price]').innerHTML = `<s>$${total.toFixed(2)}</s> <b>$${(total * 0.85).toFixed(2)}</b> with the kit`;
   } catch { /* the kit button still works without the preview */ }
 }
@@ -729,6 +730,7 @@ function route() {
 
 shell();
 window.addEventListener('hashchange', route);
+window.addEventListener('pf:motion', route);
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive: true });
 route();
 // Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
