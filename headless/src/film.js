@@ -3,9 +3,10 @@ import './film.css';
 import heroMan from './film/hero-man.webp';
 import bellSide from './film/bell-side.webp';
 import bellEnd from './film/bell-end.webp';
-import fxLines from './film/fx-lines.mp4';
-import fxHit from './film/fx-hit.mp4';
-import fxAura from './film/fx-aura.mp4';
+import wFlow from './film/w-flow.webp';
+import wGreen from './film/w-mint.webp';
+import wOrange from './film/w-orange.webp';
+import wGrey from './film/w-grey.webp';
 import fxRush from './film/fx-rush.mp4';
 import dpHandle from './film/dp-handle.webp';
 import dpTray from './film/dp-tray.webp';
@@ -13,9 +14,6 @@ import dpPlate from './film/dp-plate.webp';
 import kitBoard from './film/kit-board.webp';
 import kitBands from './film/kit-bands.webp';
 import kitWheel from './film/kit-wheel.webp';
-import barRoom from './film/bar-room.webp';
-import barMan from './film/bar-man.webp';
-import heroBar from './film/hero-bar.webp';
 import bands from './film/bands-main.webp';
 import bp0 from './film/bands-p0.webp';
 import bp1 from './film/bands-p1.webp';
@@ -33,7 +31,8 @@ import bellLead from './film/bell-lead.webp';
 export const SLUGS = {
   board: 'foldable-9-in-1-push-up-board-for-home-gym',
   bell: 'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym',
-  bar: 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym',
+  flow: 'fit-flow-set',
+  pants: 'peach-fit-yoga-pants',
   bands: '11-fitness-workout-bands-sports-gym',
   wheel: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set'
 };
@@ -50,10 +49,15 @@ const MUSCLES = [
 // The opening turntable: the last word of the slogan, the product and the stage colour change together.
 const TURN = [
   { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board', tone: 'dark' },
-  { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand', tone: 'lime' },
-  { slug: SLUGS.bar, word: 'pull-ups.', name: 'Pull-Up Bar', src: heroBar, w: 743, h: 1129, alt: 'Man doing a pull-up on the wall-mounted bar', tone: 'light' },
+  { slug: SLUGS.flow, word: 'flow.', name: 'Fit Flow Set', src: wFlow, w: 556, h: 1000, alt: 'Woman in the black Fit Flow training set', tone: 'lime' },
+  { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand', tone: 'light' },
   { slug: SLUGS.bands, word: 'anywhere.', name: 'Resistance Bands', src: kitBands, w: 432, h: 408, alt: 'Resistance band set in use', tone: 'lime' },
   { slug: SLUGS.wheel, word: 'core.', name: 'Ab Wheel Set', src: kitWheel, w: 620, h: 561, alt: 'Ab wheel with handles', tone: 'light' }
+];
+const COLORS = [
+  { name: 'Green', hex: '#7fdccb', src: wGreen, w: 378 },
+  { name: 'Orange', hex: '#ff9a63', src: wOrange, w: 368 },
+  { name: 'Grey', hex: '#c9cbca', src: wGrey, w: 400 }
 ];
 const buy = (slug, path, label) => `<div class="f-buy"><a class="btn" href="${path(slug)}">${label}</a><span class="f-price" data-price-for="${slug}"></span></div>`;
 
@@ -69,7 +73,7 @@ export const scenes = {
       <div class="pin">
         ${TURN.map((x, i) => `<div class="stage-bg bg-${x.tone}${i ? '' : ' on'}" aria-hidden="true"></div>`).join('')}
         <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
-        <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${i > 2 ? i - 5 : i}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
+        <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${((i + TURN.length + 2) % TURN.length) - 2}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
           <div class="hero-cta"><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn btn-ghost" href="#/shop">Shop all</a></div>
@@ -98,11 +102,14 @@ export const scenes = {
         ${buyable ? buy(SLUGS.bell, path, 'Get the dumbbell') : ''}
       </div>
     </section>`,
-  bar: (path, buyable = true) => `
-    <section class="scene s-bar" data-scene aria-label="Pull-up bar">
+  pants: (path, buyable = true) => `
+    <section class="scene s-pants" data-scene data-colors data-c="0" aria-label="Peach Fit leggings">
       <div class="pin">
-        <div class="bar-kick"><div class="bar-shot"><img class="bar-room" src="${barRoom}" width="1300" height="1300" alt="" loading="lazy"><video class="aura" src="${fxAura}" muted loop playsinline autoplay preload="none" aria-hidden="true"></video><img class="bar-man" src="${barMan}" width="1300" height="1300" alt="Man doing a pull-up on the wall-mounted bar at home" loading="lazy"></div></div>
-        <div class="f-copy"><h2>Your wall is<br>the gym now.</h2><p>Pull-ups, chin-ups and hanging core work. It mounts once and takes no floor space.</p>${buyable ? buy(SLUGS.bar, path, 'Get the bar') : ''}</div>
+        <div class="p-word" aria-hidden="true"><span data-color-word>${COLORS[0].name}</span></div>
+        <div class="p-stage">${COLORS.map((c, i) => `<img class="${i ? '' : 'on'}" src="${c.src}" width="${c.w}" height="940" alt="${i ? '' : 'Woman in the Peach Fit leggings and matching top'}" loading="lazy">`).join('')}</div>
+        <div class="f-copy"><h2>Same fit.<br>Your color.</h2><p>Seamless and stretchy, for yoga, training or every day. Leggings alone or the full set.</p>
+          <div class="p-keys" role="group" aria-label="Choose a color">${COLORS.map((c, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}"><i style="background:${c.hex}"></i>${c.name}</button>`).join('')}</div>
+          ${buyable ? buy(SLUGS.pants, path, 'See all colors') : ''}</div>
       </div>
     </section>`,
   bands: (path, buyable = true) => `
@@ -136,6 +143,25 @@ function setMuscle(el, id) {
 }
 
 // Horizontal drags only: vertical swipes keep scrolling the page.
+function setColor(el, i) {
+  i = (i + COLORS.length) % COLORS.length;
+  if (Number(el.dataset.c) === i) return;
+  el.dataset.c = i;
+  el.querySelectorAll('.p-stage img').forEach((m, k) => m.classList.toggle('on', k === i));
+  el.querySelectorAll('[data-color]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  const w = el.querySelector('[data-color-word]'); w.textContent = COLORS[i].name;
+  if (!isStill()) w.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+function startColors(el) {
+  let timer = 0, by = false;
+  const go = i => { by = true; clearInterval(timer); setColor(el, i); }, at = () => Number(el.dataset.c);
+  el.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.color))));
+  const st = el.querySelector('.p-stage'); const g = { side: dx => go(at() + (dx < 0 ? 1 : -1)), tap: () => go(at() + 1) };
+  flick(st, g); dragX(st, { end: dx => Math.abs(dx) > 30 && g.side(dx), tap: g.tap });
+  if (isStill()) return;
+  new IntersectionObserver(([x]) => { clearInterval(timer); if (x.isIntersecting && !by) timer = setInterval(() => setColor(el, at() + 1), 2400); }, { threshold: .4 }).observe(el);
+}
+
 function dragX(el, { move, end, tap }) {
   let x0 = null, y0 = 0, on = false;
   const stop = (e, ok) => { if (x0 === null) return; const dx = e.clientX - x0, was = on; x0 = null; on = false; if (was) end?.(ok ? dx : 0); else if (ok && Math.hypot(dx, e.clientY - y0) < 9) tap?.(e); };
@@ -175,55 +201,39 @@ function lean() {
 }
 const aimAt = (x, y) => { aim.tx = Math.max(-1, Math.min(1, x)); aim.ty = Math.max(-1, Math.min(1, y)); if (!aim.on && live.length) { aim.on = true; requestAnimationFrame(lean); } };
 addEventListener('pointermove', e => e.pointerType === 'mouse' && aimAt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
-// Opening, home page only, once per visit, tap to skip: the gear flies at the camera, one plate stays, turns into a lime
-// disc that floods the screen, the logo lands on it and climbs to the header while a round window opens on the products.
+// Opening, home page only, once per visit, tap to skip: the logo blinks on the brand colour, climbs to the header and a round
+// window opens on the page.
 const LOGO = `<svg viewBox="0 0 600 200" aria-hidden="true"><g class="lg-bar"><rect x="98" y="94" width="150" height="12"/><rect x="352" y="94" width="150" height="12"/></g>${[[166, 20, 170], [142, 20, 132], [120, 18, 92]].map(([x, w, h], i) => `<g class="lg-p lg-l" style="--i:${i}"><rect x="${x}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g><g class="lg-p lg-r" style="--i:${i}"><rect x="${600 - x - w}" y="${100 - h / 2}" width="${w}" height="${h}" rx="3"/></g>`).join('')}</svg><b>PF</b>`;
 export function playIntro() {
   const KEY = 'pf_open';
   if (isStill()) return;
   try { if (!SHOW_ALL && sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch { return; }
-  const F = 1.3; // pace of the whole opening
   const root = document.documentElement, el = document.createElement('div');
   el.className = 'intro';
-  const bits = [dpPlate, kitWheel, bellSide, dpPlate, kitBoard, dpHandle, dpPlate, kitBands, bellEnd, dpPlate, dpHandle, kitWheel, dpPlate, kitBoard, bellSide, dpPlate, kitBands, dpPlate];
-  el.innerHTML = `<div class="in-dark"><video src="${fxLines}" muted loop playsinline autoplay></video><div class="in-sky">${bits.map(s => `<img class="in-bit" src="${s}" alt="">`).join('')}</div><img class="in-plate" src="${dpPlate}" alt=""></div><div class="in-lime"></div><video class="in-hit" src="${fxHit}" muted playsinline preload="auto"></video><div class="in-logo">${LOGO}</div><button type="button" class="in-skip">Skip intro</button>`;
+  el.innerHTML = `<div class="in-lime"></div><div class="in-logo">${LOGO}</div><button type="button" class="in-skip">Skip intro</button>`;
   document.body.append(el); root.classList.add('intro-on');
-  let done = false; const anims = [];
-  const A = (n, k, o) => { const a = n.animate(k, { fill: 'both', ...o, duration: o.duration * F, delay: (o.delay || 0) * F }); anims.push(a); return a; };
+  let done = false;
   const finish = () => { if (done) return; done = true; root.classList.remove('intro-on'); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'both' }).onfinish = () => el.remove(); };
   const born = Date.now(); el.addEventListener('click', () => { if (Date.now() - born > 700) finish(); }); // the tap that starts it must not close it
   addEventListener('keydown', finish, { once: true });
-  setTimeout(finish, 11000); // never trap anyone
-  const q = s => el.querySelector(s), imgs = [...el.querySelectorAll('img')];
-  Promise.race([Promise.all(imgs.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1500))]).then(() => {
+  setTimeout(finish, 8000); // never trap anyone
+  const q = s => el.querySelector(s), logo = q('.in-logo'), c = 'translate(-50%,-50%)';
+  const A = (n, k, o) => n.animate(k, { fill: 'both', ...o });
+  A(logo, [{ opacity: 0, transform: `${c} scale(.8)` }, { opacity: 1, transform: `${c} scale(1.04)`, offset: .7 }, { opacity: 1, transform: `${c} scale(1)` }], { duration: 620, delay: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  A(logo, [{ opacity: 1 }, { opacity: .08 }, { opacity: 1 }], { duration: 520, delay: 1150, iterations: 2, fill: 'none', easing: 'ease-in-out' });
+  setTimeout(() => { // the logo climbs to the header, the window opens on the page
     if (done) return;
-    const R = Math.max(innerWidth, innerHeight);
-    imgs.slice(0, -1).forEach((b, i) => { // golden-angle spray, from the vanishing point past the camera
-      const ang = i * 2.39996, far = R * (.62 + (i % 3) * .16), x = Math.cos(ang) * far, y = Math.sin(ang) * far, spin = (i % 2 ? 1 : -1) * (160 + i * 14);
-      A(b, [{ transform: `translate(-50%,-50%) translate(${x * .05}px,${y * .05}px) scale(.05) rotate(0deg)`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: `translate(-50%,-50%) translate(${x * .26}px,${y * .26}px) scale(.42) rotate(${spin * .55}deg)`, opacity: 1, offset: .58 }, { transform: `translate(-50%,-50%) translate(${x * 1.25}px,${y * 1.25}px) scale(1.9) rotate(${spin}deg)`, opacity: 1 }], { duration: 1150, delay: i * 62, easing: 'cubic-bezier(.45,0,.75,.6)' });
-    });
-    const T = 1350; // the one that stays
-    A(q('.in-plate'), [{ transform: 'translate(-50%,-50%) scale(.04) rotateY(0deg)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'translate(-50%,-50%) scale(1) rotateY(540deg)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(.42) rotateY(990deg)', opacity: 1 }], { duration: 1250, delay: T - 350, easing: 'cubic-bezier(.3,.1,.3,1)' });
-    const lime = q('.in-lime'), D = T + 860;
-    A(lime, [{ clipPath: 'circle(0px at 50% 50%)' }, { clipPath: 'circle(38px at 50% 50%)', offset: .3, easing: 'cubic-bezier(.7,0,.2,1)' }, { clipPath: `circle(${R}px at 50% 50%)` }], { duration: 720, delay: D });
-    setTimeout(() => { if (!done) q('.in-hit').play().catch(() => {}); }, (D + 40) * F); A(q('.in-hit'), [{ opacity: .9 }, { opacity: 0 }], { duration: 460, delay: D + 60, fill: 'forwards' });
-    const L = D + 520, logo = q('.in-logo');
-    A(logo, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2) rotateY(-180deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08) rotateY(0deg)', offset: .75 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 520, delay: L, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    el.querySelectorAll('.lg-p').forEach(g => { const i = Number(g.style.getPropertyValue('--i')), s = g.classList.contains('lg-l') ? -1 : 1; A(g, [{ transform: `translateX(${s * 260}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: L + 260 + i * 110, easing: 'cubic-bezier(.5,0,.2,1.4)' }); });
-    setTimeout(() => { // logo climbs to the header, the window opens on the products
+    const to = document.querySelector('.header .logo')?.getBoundingClientRect(), from = logo.getBoundingClientRect();
+    if (to) A(logo, [{ transform: `${c} scale(1)`, opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `${c} translate(${to.left + 32 - innerWidth / 2}px,${to.top + to.height / 2 - innerHeight / 2}px) scale(${(64 / from.width).toFixed(3)})`, opacity: 0 }], { duration: 850, easing: 'cubic-bezier(.6,0,.2,1)' });
+    q('.in-skip').remove();
+    const lime = q('.in-lime'), R = Math.hypot(innerWidth, innerHeight), cy = innerHeight * .58, t0 = performance.now() + 220;
+    (function hole(now) {
       if (done) return;
-      const to = document.querySelector('.header .logo')?.getBoundingClientRect(), from = logo.getBoundingClientRect();
-      if (to) A(logo, [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translate(-50%,-50%) translate(${to.left + 32 - innerWidth / 2}px,${to.top + to.height / 2 - innerHeight / 2}px) scale(${(64 / from.width).toFixed(3)})`, opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.6,0,.2,1)' });
-      q('.in-dark').remove(); q('.in-skip').remove(); lime.getAnimations().forEach(a => a.cancel()); lime.style.clipPath = 'none';
-      const cy = innerHeight * .58, t0 = performance.now() + 140 * F;
-      (function hole(now) {
-        if (done) return;
-        const k = Math.max(0, Math.min(1, (now - t0) / (820 * F))), s = k < .45 ? .24 * (1 - (1 - k / .45) ** 3) : .24 + .76 * ((k - .45) / .55) ** 2.2, rad = s * R * 1.05;
-        const m = `radial-gradient(circle at 50% ${cy}px, transparent ${rad}px, #000 ${rad + 1.5}px)`; lime.style.webkitMaskImage = m; lime.style.maskImage = m;
-        if (k < 1) requestAnimationFrame(hole); else { done = true; root.classList.remove('intro-on'); el.remove(); }
-      })(performance.now());
-    }, (L + 1250) * F);
-  });
+      const k = Math.max(0, Math.min(1, (now - t0) / 1250)), s = k < .5 ? .2 * (1 - (1 - k / .5) ** 3) : .2 + .8 * ((k - .5) / .5) ** 2.2, rad = s * R;
+      const m = `radial-gradient(circle at 50% ${cy}px, transparent ${rad}px, #000 ${rad + 1.5}px)`; lime.style.webkitMaskImage = m; lime.style.maskImage = m;
+      if (k < 1) requestAnimationFrame(hole); else { done = true; root.classList.remove('intro-on'); el.remove(); }
+    })(performance.now());
+  }, 2550);
 }
 
 // Phones: the board and the dumbbell run on their own clock as soon as they are on screen, so a quick scroll never skips them.
@@ -344,6 +354,7 @@ export function startFilm(root, path = s => s) {
   root.querySelectorAll('[data-board] .b-keys button').forEach(b => b.addEventListener('click', () => setMuscle(b.closest('[data-board]'), b.dataset.m)));
   const turn = root.querySelector('[data-turn]'); if (turn) startTurn(turn, path);
   startTouch(root);
+  const colors = root.querySelector('[data-colors]'); if (colors) startColors(colors);
   root.querySelectorAll('video').forEach(v => { v.muted = true; if (isStill()) { v.removeAttribute('autoplay'); return; } new IntersectionObserver(([x]) => x.isIntersecting ? v.play().catch(() => {}) : v.pause(), { rootMargin: '20%' }).observe(v); });
   drifts = isStill() ? [] : [...root.querySelectorAll('[data-drift]')].map(el => ({ el, box: el.parentElement, k: Number(el.dataset.drift) }));
   if (isStill()) { live.forEach(s => { s.el.classList.add('still', 'full'); s.ticks?.forEach(t => t.classList.add('on')); }); live = []; return; }

@@ -43,7 +43,7 @@ const TIKTOK_PICKS = [
 ];
 
 // Photo shown on each category tile of the home page (falls back to the first product of the category).
-const CAT_PICS = { men: 'slim-fit-dry-fit-running-tank-top-for-men-one-piece', women: 'lift-fit-bra', accessories: 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym' };
+const CAT_PICS = { men: 'slim-fit-dry-fit-running-tank-top-for-men-one-piece', women: 'lift-fit-bra', accessories: 'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym' };
 
 // ---------------------------------------------------------------- layout
 function shell() {
@@ -142,7 +142,7 @@ async function home() {
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
     ${scenes.board(productPath)}
     ${scenes.bell(productPath)}
-    ${scenes.bar(productPath)}
+    ${scenes.pants(productPath)}
     ${scenes.bands(productPath)}
     ${kitHtml()}
     ${promoLive() || promoSoon() ? `<a class="ny-strip reveal" href="#/new-year">${rush}<span class="eyebrow">${promoLive() ? 'Now on · ends Jan 31' : 'Starts Dec 26'}</span><strong>New Year. New Standard.</strong><span>${promoLive() ? `15% off with code ${PROMO.code}` : 'Build your home gym for 2027'} →</span></a>` : ''}
@@ -182,7 +182,7 @@ async function home() {
       const cat = cats.find(c => c.slug === n.slug), tile = app.querySelector(`[data-cats] [href="#/shop/${n.slug}"]`);
       const pic = CAT_PICS[n.slug] ? everything.find(p => p.slug === CAT_PICS[n.slug] && p.hero) : null;
       const p = pic || (cat && everything.find(x => x.cats?.includes(cat.id) && x.hero));
-      if (p && tile) { tile.classList.add('has-img'); tile.insertAdjacentHTML('afterbegin', `<img src="${esc(p.hero.replace('w_1200,h_1200', 'w_700,h_800'))}" alt="" loading="lazy">`); }
+      if (p && tile) { tile.classList.add('has-img'); tile.insertAdjacentHTML('afterbegin', `<img src="${esc((LEADS[p.slug] || p.hero).replace('w_1200,h_1200', 'w_700,h_800'))}" alt="" loading="lazy">`); }
     });
     const allEl = app.querySelector('[data-all]');
     if (allEl) allEl.innerHTML = b.products.map(card).join('') || '<p class="muted">New products coming soon.</p>';
