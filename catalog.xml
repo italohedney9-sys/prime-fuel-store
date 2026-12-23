@@ -87,7 +87,7 @@ Made in Czechia</g:description>
 <g:age_group>adult</g:age_group>
 <g:color>Black</g:color>
 <g:size>S/M</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>c9ed1882-6617-4b9d-8ded-a2adb5cbe330</g:id>
@@ -152,7 +152,7 @@ Color: black</g:description>
 <g:brand>Soozier</g:brand>
 <g:google_product_category>Sporting Goods &gt; Exercise &amp; Fitness</g:google_product_category>
 <g:product_type>Home Gym Equipment</g:product_type>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>1dd24349-fc4e-45bc-a4c5-25479b4cd91b</g:id>
@@ -248,7 +248,7 @@ Solid color</g:description>
 <g:age_group>adult</g:age_group>
 <g:color>Multicolor</g:color>
 <g:size>M</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>97fef9bf-658d-4de6-a61b-dd70720fe945</g:id>
@@ -273,35 +273,6 @@ Brand: Iron-Ic · Made in Czechia</g:description>
 <g:age_group>adult</g:age_group>
 <g:color>White</g:color>
 <g:size>S/M</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
-</item>
-<item>
-<g:id>0034858f-bf92-4149-9a87-22cdb13ef6d0</g:id>
-<g:title>Women's Capri Training Leggings</g:title>
-<g:description>Calf-length leggings for yoga and gym days. Light, stretchy and easy to move in.
-Calf-length capri cut
-Elastic waist
-Polyester and spandex blend</g:description>
-<g:link>https://www.primefuelstore.net/product/ep-calf-length-pants-capri-pant-sport-leggings-women-fitness-yoga-gym/</g:link>
-<g:image_link>https://static.wixstatic.com/media/ac5742_12db6bc8db2b4491a0e60c01e11e8eb5~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_12db6bc8db2b4491a0e60c01e11e8eb5~mv2.jpg</g:image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_67d446c391394cf79053c9f8936a7422~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_67d446c391394cf79053c9f8936a7422~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_45ccb6b2c2654d5d8eefe7419123fe27~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_45ccb6b2c2654d5d8eefe7419123fe27~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_cceaf5220dd8482fa23d975833d69f75~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_cceaf5220dd8482fa23d975833d69f75~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_4371a860dd3648059b3434b5b4c48e5a~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_4371a860dd3648059b3434b5b4c48e5a~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_5045c69b12104ed08f484b5dd90f61c1~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_5045c69b12104ed08f484b5dd90f61c1~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_47704a728db2411ab0cd2cc299bacccd~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_47704a728db2411ab0cd2cc299bacccd~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_6c32f026dcff461da91adb3c238c3504~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_6c32f026dcff461da91adb3c238c3504~mv2.jpg</g:additional_image_link>
-<g:additional_image_link>https://static.wixstatic.com/media/ac5742_a3b40c595c82470a8732762333b53e8a~mv2.jpg/v1/fit/w_1200,h_1200,q_88/ac5742_a3b40c595c82470a8732762333b53e8a~mv2.jpg</g:additional_image_link>
-<g:availability>in_stock</g:availability>
-<g:price>22.99 USD</g:price>
-<g:condition>new</g:condition>
-<g:identifier_exists>no</g:identifier_exists>
-<g:google_product_category>Apparel &amp; Accessories &gt; Clothing &gt; Activewear</g:google_product_category>
-<g:product_type>Women's Activewear</g:product_type>
-<g:gender>female</g:gender>
-<g:age_group>adult</g:age_group>
-<g:color>Black</g:color>
-<g:size>S</g:size>
 <g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
 </item>
 <item>
@@ -521,7 +492,7 @@ Choose a more considered option for your activewear collection, combining everyd
 <g:age_group>adult</g:age_group>
 <g:color>Blue Gray</g:color>
 <g:size>S</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>e0e2e589-0c0d-4a27-8593-975f1e1bf6b9</g:id>
@@ -596,7 +567,7 @@ A versatile layer for the gym, yoga, running, and casual wear.</g:description>
 <g:age_group>adult</g:age_group>
 <g:color>Pink</g:color>
 <g:size>S</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>0d11cf31-2418-4582-a4ad-61e994623c35</g:id>
@@ -709,7 +680,7 @@ A practical companion for fitness enthusiasts who want selected activity and con
 <g:identifier_exists>no</g:identifier_exists>
 <g:product_type>Smartwatches</g:product_type>
 <g:color>Black</g:color>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>49b1e5ee-aa9c-4144-b868-6a86f62a503a</g:id>
@@ -763,7 +734,7 @@ Package includes: 1 jacket.</g:description>
 <g:age_group>adult</g:age_group>
 <g:color>White</g:color>
 <g:size>S</g:size>
-<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>4.99 USD</g:price></g:shipping>
+<g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price></g:shipping>
 </item>
 <item>
 <g:id>91f2c6d5-4109-4683-9162-2d1adcbf1cdd</g:id>
