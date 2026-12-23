@@ -171,7 +171,7 @@ body.stage-light.on-home:not(.scrolled):not(.menu-open) .logo-mark { background:
 [data-bit="0"] { left: 3%; top: 33svh; --z: 17vw; } [data-bit="1"] { right: 2%; top: 22svh; --z: 14vw; animation-delay: -1.2s !important; }
 [data-bit="2"] { left: -5%; top: 54svh; --z: 25vw; animation-delay: -.6s !important; } [data-bit="3"] { right: -4%; top: 50svh; --z: 23vw; animation-delay: -2s !important; } [data-bit="4"] { right: 21%; top: 59svh; --z: 13vw; animation-delay: -2.7s !important; }
 .w-copy { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 0 var(--pad) clamp(22px, 3.4svh, 40px); color: var(--on); transition: color .45s; }
-.s-whey h2 { font-size: min(8.6vw, 56px); white-space: nowrap; } .w-copy p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
+.s-whey .w-copy h2 { font-size: min(9.6vw, 56px); white-space: nowrap; } .w-copy p { margin: 8px 0 14px; font-size: 16px; line-height: 1.4; }
 .w-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; } .w-keys button { min-height: 44px; padding: 0 4px; border: 1px solid currentColor; border-radius: var(--radius); background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; }
 .w-keys button[hidden] { display: none; } .w-keys [aria-pressed=true] { background: var(--on); color: var(--liq); border-color: var(--on); }
 .s-whey .btn { background: var(--on); border-color: var(--on); color: var(--liq); transition: none; }
@@ -180,7 +180,7 @@ body.stage-light.on-home:not(.scrolled):not(.menu-open) .logo-mark { background:
   .w-word { top: 11svh; font-size: min(27vw, 58svh); }
   .w-tub { top: 14svh; height: 58svh; } .w-pool { height: 38svh; } .w-drip { height: 24svh; }
   [data-bit="0"] { left: 17%; top: 30svh; --z: 9vw; } [data-bit="1"] { right: 18%; top: 20svh; --z: 7.5vw; } [data-bit="2"] { left: 7%; top: 46svh; --z: 13vw; } [data-bit="3"] { right: 6%; top: 42svh; --z: 13vw; } [data-bit="4"] { right: 27%; top: 60svh; --z: 7vw; }
-  .w-copy { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding-bottom: 40px; } .s-whey h2 { font-size: clamp(56px, 5.6vw, 92px); } .w-copy p { font-size: 18px; margin-bottom: 0; } .w-keys { grid-template-columns: repeat(4, 110px); }
+  .w-copy { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; padding-bottom: 40px; } .s-whey .w-copy h2 { font-size: clamp(56px, 5.6vw, 92px); } .w-copy p { font-size: 18px; margin-bottom: 0; } .w-keys { grid-template-columns: repeat(4, 110px); }
 }
 
 /* ---------------------------------------------------------------- 5. bands: hard cut to lime */
