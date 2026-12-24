@@ -1,5 +1,6 @@
 import './style.css';
-import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro } from './film.js';
+import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro, priceText, SLUGS } from './film.js';
+import { openingHtml, startOpening } from './opening.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
@@ -138,6 +139,7 @@ async function home() {
   setMeta('', '');
   playIntro();
   app.innerHTML = `
+    ${openingHtml(isStill())}
     ${scenes.hero(productPath)}
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
     ${scenes.board(productPath)}
@@ -164,6 +166,7 @@ async function home() {
       <div class="grid" data-all>${skeleton(8)}</div>
     </section>`;
   startFilm(app, productPath);
+  startOpening(app, { slugs: SLUGS, price: priceText, path: productPath });
   observeReveals();
   try {
     const cats = await fetchCategories();

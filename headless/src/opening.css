@@ -1,0 +1,15 @@
+/* Opening film: a tall track with a pinned canvas; the scroll plays it (opening.js) */
+.op { position: relative; height: 760svh; margin-top: calc(var(--header-h, 57px) * -1); background: #0a0a0a; }
+.op-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 300px; overflow: hidden; }
+.op canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.op-foot { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; padding: 0 var(--pad); min-height: 44px; font-weight: 600; font-size: 14px; color: #d4d6cf; pointer-events: none; }
+.op-foot span, .op-foot button { transition: opacity .3s; } .op-foot .off { opacity: 0; } .op-foot button.off { visibility: hidden; }
+.op-foot button { pointer-events: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: rgba(10,10,10,.82); color: #f4f4f4; font: inherit; cursor: pointer; }
+.op-foot button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.op-cta, .op-end { position: absolute; left: 50%; bottom: 74px; transform: translate(-50%, 16px); opacity: 0; visibility: hidden; transition: opacity .25s, transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; white-space: nowrap; }
+.op-cta.on, .op-end.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .25s, transform .35s cubic-bezier(.2,.8,.2,1); }
+.op-end { display: flex; gap: 10px; }
+.op-cta { z-index: 1; } .op.lit .op-cta { box-shadow: 0 0 0 4px var(--lime); }
+.op.lit .btn { background: #0a0a0a; border-color: #0a0a0a; color: var(--lime); }
+@media (min-width: 821px) { .op-cta { bottom: 11svh; min-height: 58px; padding-inline: 30px; font-size: 17px; } .op-cta[data-at=l] { left: 26%; } .op-cta[data-at=r] { left: 78%; } .op.lit .op-end { bottom: 11svh; } }
+@media (max-height: 520px) { .op .op-cta, .op.lit .op-end { bottom: 14px; min-height: 44px; } }

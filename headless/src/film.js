@@ -393,7 +393,7 @@ function startTurn(el, path) {
   });
   flick(el.querySelector('.pin'), { side: dx => go(at() + (dx < 0 ? 1 : -1), true), tap: () => go(at() + 1, true) });
   if (isStill()) return;
-  turnTimer = setInterval(() => { if (!el.isConnected) return clearInterval(turnTimer); if (!document.hidden && !document.documentElement.classList.contains('intro-on') && scrollY < innerHeight * .25) go(at() + 1); }, 3800);
+  turnTimer = setInterval(() => { if (!el.isConnected) return clearInterval(turnTimer); if (!document.hidden && !document.documentElement.classList.contains('intro-on') && Math.abs(el.getBoundingClientRect().top) < innerHeight * .25) go(at() + 1); }, 3800);
 }
 
 function frame() {
@@ -435,6 +435,7 @@ export function startFilm(root, path = s => s) {
   if (phone.matches) live.forEach(s => { if (s.board || s.ticks) { s.auto = true; autoPlay(s); } });
   frame();
 }
+export const priceText = slug => priceMap.get(slug) || '';
 export function fillPrices(root, products) {
   const by = new Map(products.map(p => [p.slug, p]));
   products.forEach(p => priceMap.set(p.slug, p.inStock ? `${p.priceFrom ? 'From ' : ''}${p.price}` : 'Sold out'));
