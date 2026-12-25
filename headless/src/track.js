@@ -13,9 +13,12 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export function startTracking() {
   if (!LIVE) return;
   window.dataLayer = window.dataLayer || [];
-  // The store sells to the US only; visitors from places that require prior consent are not tracked.
-  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied',
-    region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH', 'BR'] });
+  // The store sells to the US only. Visitors from places that require prior consent (Europe, UK, Brazil) get no ad cookies.
+  // Decided here by time zone: Google's own region list fails closed when it cannot place the visitor, and US sales would be lost.
+  let zone = '';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }
+  const ads = /^(Europe|Atlantic)\/|^America\/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Belem|Cuiaba|Campo_Grande|Maceio|Araguaina|Porto_Velho|Boa_Vista|Rio_Branco|Santarem|Eirunepe|Noronha)$/.test(zone) ? 'denied' : 'granted';
+  gtag('consent', 'default', { ad_storage: ads, ad_user_data: ads, ad_personalization: 'denied', analytics_storage: 'denied' });
   gtag('js', new Date());
   gtag('config', ADS_ID, { allow_ad_personalization_signals: false, allow_enhanced_conversions: false });
   const s = document.createElement('script');
