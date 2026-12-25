@@ -2,6 +2,7 @@
 // Each channel gets its own address, so the Cloudflare visit counter shows where people came from:
 //   /start/tiktok/  /start/pinterest/  /start/google/  /start/email/   (same page; /start/ is the canonical one)
 import './funnel.css';
+import { KIT_ON } from './flags.js';
 import { POLICY_PATH } from './policy.js';
 
 export const START_PATH = '/start/';
@@ -61,9 +62,9 @@ export function cartOffer(cart, products, rule, kit) {
   const gym = cart.lines.reduce((n, l) => n + (rule.has(byId.get(l.productId)?.slug) ? Number(l.quantity) : 0), 0);
   const spent = Math.max(0, num(cart.subtotal) - num(cart.discount));
   const missing = Math.max(0, FREE_SHIPPING - spent);
-  const need = gym ? Math.max(0, 3 - gym) : 0;
+  const need = KIT_ON && gym ? Math.max(0, 3 - gym) : 0;
   const pool = [...kit, ...[...rule].filter(s => !kit.includes(s))].map(s => bySlug.get(s)).filter(p => p?.inStock && !inCart.has(p.slug));
-  const items = need || missing ? pool.slice(0, 2) : [];
+  const items = KIT_ON && (need || missing) ? pool.slice(0, 2) : [];
   return { gym, missing, need, items, pct: Math.min(100, Math.round(spent / FREE_SHIPPING * 100)) };
 }
 
@@ -72,7 +73,7 @@ export function offerHtml(o, esc, leads) {
   return `<div class="offer">
     <p class="offer-ship">${o.missing ? `<b>${usd(o.missing)}</b> away from free US shipping` : '<b>Free US shipping</b> unlocked'}</p>
     <div class="offer-bar" role="progressbar" aria-label="Progress to free shipping" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${o.pct}"><i style="width:${o.pct}%"></i></div>
-    ${o.need ? `<p class="offer-kit">Add ${add(o.need)} and <b>15% comes off all of them</b>.</p>` : o.gym >= 3 ? '<p class="offer-kit">Your 15% home-gym discount is on.</p>' : ''}
+    ${o.need ? `<p class="offer-kit">Add ${add(o.need)} and <b>15% comes off all of them</b>.</p>` : KIT_ON && o.gym >= 3 ? '<p class="offer-kit">Your 15% home-gym discount is on.</p>' : ''}
     ${o.items.length ? `<ul>${o.items.map(p => `<li><img src="${esc(leads[p.slug] || p.image)}" alt="" loading="lazy"><span>${esc(p.name)}<b>${esc(p.price)}</b></span><button type="button" class="btn btn-ghost" data-offer="${esc(p.slug)}" aria-label="Add ${esc(p.name)}">Add</button></li>`).join('')}</ul>` : ''}
   </div>`;
 }

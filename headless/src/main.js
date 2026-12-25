@@ -1,6 +1,7 @@
 import './style.css';
 import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro, priceText, SLUGS } from './film.js';
 import { openingHtml, startOpening } from './opening.js';
+import { KIT_ON } from './flags.js';
 import { ON_START, START_PATH, startHtml, cartOffer, offerHtml } from './funnel.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
@@ -628,7 +629,7 @@ function signupAllowed() {
   const st = signupState();
   if (st?.done) return false;
   if (st?.dismissed && Date.now() - st.dismissed < 7 * 864e5) return false;
-  return !ON_START && !location.hash.startsWith('#/cart') && !location.hash.startsWith('#/start') && !document.querySelector('.signup, .mini'); // never over the "Added to cart" box
+  return !(KIT_ON && ON_START) && !location.hash.startsWith('#/cart') && !location.hash.startsWith('#/start') && !document.querySelector('.signup, .mini'); // never over the "Added to cart" box
 }
 function openSignup() {
   if (!signupAllowed()) return;
@@ -719,6 +720,7 @@ async function addCheapest(slug) {
 }
 
 function kitHtml() {
+  if (!KIT_ON) return '';
   return `<section class="kit reveal" data-kit>
     <div class="kit-copy">
       <p class="eyebrow">Bundle &amp; save 15%</p>
@@ -770,6 +772,7 @@ function route() {
   document.body.classList.remove('menu-open');
   document.querySelector('.mini')?.remove();
   const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : ON_POLICY ? ['shipping-returns'] : ON_START ? ['start'] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'start' && !KIT_ON) parts.length = 0; // channel links open the home page while the kit is off
   setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : ON_POLICY ? POLICY_PATH : parts[0] === 'start' ? START_PATH : '/');
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);

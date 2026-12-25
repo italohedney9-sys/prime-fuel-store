@@ -3,6 +3,7 @@
 // Uses only the public client ID and an anonymous visitor token (no secrets).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { API, img, money, summary } from '../src/catalog-core.js';
+import { KIT_ON } from '../src/flags.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE } from '../src/policy.js';
 import { feedItem, feedXml, heldBecause } from './feed.mjs';
 
@@ -80,6 +81,7 @@ function policyPage() {
 const START_TITLE = 'Home Gym Starter Kit';
 const START_META = 'Push-up board, 11-piece resistance bands and ab wheel set with 15% off applied automatically. Free US shipping.';
 function startPage(indexed) {
+  if (!KIT_ON) return swap(template.replace(/<link rel="canonical"[^>]*>\s*/, ''), /<\/head>/, `<link rel="canonical" href="${SITE}/" />\n<meta name="robots" content="noindex" />\n</head>`);
   const url = `${SITE}/start/`;
   let html = template.replace(/\s*<link rel="preload" as="image"[^>]*>/, '').replace(/<link rel="canonical"[^>]*>\s*/, '');
   html = swap(html, /<title>[^<]*<\/title>/, `<title>${START_TITLE} | PRIME FUEL</title>`);
@@ -173,7 +175,7 @@ for (const channel of ['', 'tiktok/', 'pinterest/', 'google/', 'email/']) {
   mkdirSync(new URL(`dist/start/${channel}`, root), { recursive: true });
   writeFileSync(new URL(`dist/start/${channel}index.html`, root), startPage(!channel));
 }
-urls.push('/start/');
+if (KIT_ON) urls.push('/start/');
 writeFileSync(new URL('dist/sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${esc(SITE + u)}</loc></url>`).join('\n')}
