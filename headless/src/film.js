@@ -1,4 +1,5 @@
 // The scroll film: each champion product is one lit scene. Scroll is the playhead (sets --p, 0 to 1, on every scene).
+import { GYM_ON } from './flags.js';
 import './film.css';
 import heroMan from './film/hero-man.webp';
 import bellSide from './film/bell-side.webp';
@@ -57,12 +58,16 @@ const MUSCLES = [
 ];
 
 // The opening turntable: the last word of the slogan, the product and the stage colour change together.
-const TURN = [
+const TURN = GYM_ON ? [
   { slug: SLUGS.board, word: 'more.', name: 'Push-Up Board', src: heroMan, w: 962, h: 748, alt: 'Man doing a push-up on the push-up board', tone: 'dark' },
   { slug: SLUGS.flow, word: 'flow.', name: 'Fit Flow Set', src: wFlow, w: 556, h: 1000, alt: 'Woman in the black Fit Flow training set', tone: 'lime' },
   { slug: SLUGS.bell, word: 'curls.', name: 'Adjustable Dumbbell', src: bellSide, w: 875, h: 519, alt: 'Adjustable dumbbell on its stand', tone: 'light' },
   { slug: SLUGS.whey, word: 'flavor.', name: 'Orange Mango Whey', src: whMango, w: 937, h: 900, alt: 'Ascent orange mango whey with fresh oranges and mango', tone: 'lime' },
   { slug: SLUGS.wheel, word: 'core.', name: 'Ab Wheel Set', src: kitWheel, w: 620, h: 561, alt: 'Ab wheel with handles', tone: 'light' }
+] : [
+  { slug: SLUGS.flow, word: 'more.', name: 'Fit Flow Set', src: wFlow, w: 556, h: 1000, alt: 'Woman in the black Fit Flow training set', tone: 'lime' },
+  { slug: SLUGS.whey, word: 'fuel.', name: 'Orange Mango Whey', src: whMango, w: 937, h: 900, alt: 'Ascent orange mango whey with fresh oranges and mango', tone: 'light' },
+  { slug: SLUGS.pants, word: 'moves.', name: 'Peach Fit Yoga Pants', src: wGrey, w: 400, h: 940, alt: 'Woman in grey Peach Fit yoga pants', tone: 'lime' }
 ];
 const COLORS = [
   { name: 'Green', hex: '#7fdccb', src: wGreen, w: 378 },
@@ -88,7 +93,7 @@ export const drift = (k, cls) => `<img class="drift ${cls}" data-drift="${k}" sr
 
 export const scenes = {
   hero: path => `
-    <section class="scene s-hero" data-scene data-turn data-s="0" data-tone="dark" aria-label="PRIME FUEL">
+    <section class="scene s-hero" data-scene data-turn data-s="0" data-tone="${TURN[0].tone}" aria-label="PRIME FUEL">
       <div class="pin">
         ${TURN.map((x, i) => `<div class="stage-bg bg-${x.tone}${i ? '' : ' on'}" aria-hidden="true"></div>`).join('')}
         <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
