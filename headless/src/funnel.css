@@ -1,0 +1,31 @@
+/* landing page (/start/) */
+.on-start .nav, .on-start .menu-btn { display: none; }
+.start-hero h1 { font-size: clamp(46px, 7vw, 100px); line-height: 1; text-transform: uppercase; margin: 0 0 16px; }
+.start-hero .start-note { font-size: 14px; }
+.start-h { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.05; margin: 0 0 22px; }
+.start-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.start-items img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; background: #fff; border-radius: var(--radius); }
+.start-items h3 { font-size: 22px; margin: 12px 0 4px; }
+.start-items p { margin: 0 0 6px; color: #d6d6d6; }
+@media (max-width: 699px) { .start-items li { display: grid; grid-template-columns: 116px 1fr; gap: 16px; align-items: center; } .start-items h3 { margin-top: 0; } }
+@media (min-width: 700px) { .start-items { grid-template-columns: repeat(3, 1fr); } }
+.start-mail .signup-form { max-width: 520px; }
+.start-faq details { border-top: 1px solid var(--line); }
+.start-faq details:last-child { border-bottom: 1px solid var(--line); }
+.start-faq summary { cursor: pointer; padding: 16px 0; font-weight: 700; }
+.start-faq details p { margin: 0 0 18px; color: #d6d6d6; max-width: 62ch; }
+.start-sticky { position: fixed; inset: auto 0 0; z-index: 25; display: none; align-items: center; justify-content: space-between; gap: 14px; padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); background: #0a0a0a; border-top: 1px solid var(--line); font-weight: 700; }
+.start-sticky.show { display: flex; }
+.on-start .footer { padding-bottom: 96px; }
+
+/* cart offers */
+.offer { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 18px 0; }
+.offer p { margin: 0 0 10px; }
+.offer-bar { height: 6px; border-radius: 3px; background: #2a2a2a; overflow: hidden; margin-bottom: 14px; }
+.offer-bar i { display: block; height: 100%; background: var(--lime); }
+.offer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.offer li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; font-size: 15px; line-height: 1.3; }
+.offer li img { width: 56px; height: 70px; object-fit: cover; background: #fff; border-radius: 3px; }
+.offer li b { display: block; margin-top: 2px; }
+.offer li .btn { padding: 10px 16px; }
+.offer > :last-child { margin-bottom: 0; }

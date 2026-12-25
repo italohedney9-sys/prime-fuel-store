@@ -76,6 +76,19 @@ function policyPage() {
   return swap(html, /<main id="app"><\/main>/, `<main id="app">${POLICY_HTML}</main>`);
 }
 
+// Funnel landing page. One copy per channel so the visit counter tells them apart; only /start/ is for Google.
+const START_TITLE = 'Home Gym Starter Kit';
+const START_META = 'Push-up board, 11-piece resistance bands and ab wheel set with 15% off applied automatically. Free US shipping.';
+function startPage(indexed) {
+  const url = `${SITE}/start/`;
+  let html = template.replace(/\s*<link rel="preload" as="image"[^>]*>/, '').replace(/<link rel="canonical"[^>]*>\s*/, '');
+  html = swap(html, /<title>[^<]*<\/title>/, `<title>${START_TITLE} | PRIME FUEL</title>`);
+  html = swap(html, /<meta name="description"[^>]*>/, `<meta name="description" content="${START_META}" />`);
+  html = swap(html, /<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${START_TITLE}" />`);
+  html = swap(html, /<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${START_META}" />`);
+  return swap(html, /<\/head>/, `<link rel="canonical" href="${url}" />\n<meta property="og:url" content="${url}" />\n${indexed ? '' : '<meta name="robots" content="noindex" />\n'}</head>`);
+}
+
 function page(p, related) {
   const s = summary(p);
   const description = toText(p.plainDescription);
@@ -156,6 +169,11 @@ const products = urls.length - 1;
 mkdirSync(new URL(`dist${POLICY_PATH}`, root), { recursive: true });
 writeFileSync(new URL(`dist${POLICY_PATH}index.html`, root), policyPage());
 urls.push(POLICY_PATH);
+for (const channel of ['', 'tiktok/', 'pinterest/', 'google/', 'email/']) {
+  mkdirSync(new URL(`dist/start/${channel}`, root), { recursive: true });
+  writeFileSync(new URL(`dist/start/${channel}index.html`, root), startPage(!channel));
+}
+urls.push('/start/');
 writeFileSync(new URL('dist/sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${esc(SITE + u)}</loc></url>`).join('\n')}

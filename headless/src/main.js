@@ -1,6 +1,7 @@
 import './style.css';
 import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro, priceText, SLUGS } from './film.js';
 import { openingHtml, startOpening } from './opening.js';
+import { ON_START, START_PATH, startHtml, cartOffer, offerHtml } from './funnel.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
   searchProducts, fetchCategories, fetchProductBySlug, resolveVariant,
@@ -456,6 +457,7 @@ async function cartPage() {
           </div>
           <p class="line-total">${esc(l.total)}</p>
         </li>`).join('')}</ul>
+      <div data-offers></div>
       <form class="coupon" data-coupon>
         <label for="coupon">Discount code</label>
         <div class="coupon-row"><input id="coupon" name="code" placeholder="e.g. FUEL" autocomplete="off" value="${esc(cart.coupon)}"><button class="btn btn-ghost" type="submit">Apply</button></div>
@@ -473,6 +475,12 @@ async function cartPage() {
     box.querySelectorAll('[data-inc]').forEach(b => b.onclick = () => { const l = cart.lines.find(x => x.id === b.dataset.inc); run(() => updateQuantity(l.id, l.quantity + 1)); });
     box.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => { const l = cart.lines.find(x => x.id === b.dataset.dec); run(() => l.quantity > 1 ? updateQuantity(l.id, l.quantity - 1) : removeLine(l.id)); });
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => run(() => removeLine(b.dataset.rm)));
+    searchProducts({ limit: 500 }).then(({ products }) => {
+      const slot = box.querySelector('[data-offers]');
+      if (!slot) return;
+      slot.innerHTML = offerHtml(cartOffer(cart, products, KIT_RULE_SLUGS, KIT.map(k => k.slug)), esc, LEADS);
+      slot.querySelectorAll('[data-offer]').forEach(b => b.onclick = () => run(() => addCheapest(b.dataset.offer)));
+    }).catch(() => {});
     box.querySelector('[data-coupon]').onsubmit = e => {
       e.preventDefault();
       const code = new FormData(e.currentTarget).get('code');
@@ -570,6 +578,41 @@ async function tiktokPicks() {
   }
 }
 
+// Landing page of the sales funnel: one offer, no menu. Linked from TikTok, Pinterest, Google and email.
+const START_ONE = ['foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', 'everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym'];
+async function start() {
+  setMeta('Home Gym Starter Kit', 'Push-up board, 11-piece resistance bands and ab wheel set with 15% off applied automatically. Free US shipping.');
+  app.innerHTML = startHtml({ kitArt, kit: KIT });
+  const bar = app.querySelector('[data-start-sticky]'), main = app.querySelector('[data-kit-add]');
+  bar.querySelector('[data-sticky-add]').addEventListener('click', () => { main.scrollIntoView({ block: 'center' }); main.click(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => bar.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top < 0)).observe(main);
+  const form = app.querySelector('[data-start-form]'), note = app.querySelector('[data-start-msg]');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.email.value.trim(), btn = form.querySelector('button');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { note.textContent = 'Please enter a valid email.'; return; }
+    btn.disabled = true; note.textContent = '';
+    try {
+      await submitSignup(email);
+      setSignupState({ done: Date.now() });
+      form.hidden = true;
+      note.innerHTML = 'Your code is <b class="signup-code">FUEL</b>. Enter it in your cart for 10% off your first order.';
+    } catch (x) { console.error(x); btn.disabled = false; note.textContent = 'Something went wrong. Please try again.'; }
+  });
+  try {
+    const by = new Map((await searchProducts({ limit: 500 })).products.map(p => [p.slug, p]));
+    KIT.forEach(k => {
+      const p = by.get(k.slug); if (!p) return;
+      app.querySelector(`[data-item="${k.slug}"]`).src = LEADS[k.slug] || p.image;
+      app.querySelector(`[data-item-price="${k.slug}"]`).textContent = p.price;
+    });
+    const total = kitPrice(KIT.map(k => priceNum(by.get(k.slug)?.price)));
+    app.querySelector('[data-sticky-kit]').textContent = `$${total.toFixed(2)} · free shipping`;
+    app.querySelector('[data-start-one]').innerHTML = START_ONE.map(s => by.get(s)).filter(Boolean).map(card).join('');
+    observeReveals();
+  } catch (e) { console.error(e); app.querySelector('.start-one')?.remove(); }
+}
+
 function shippingReturns() {
   setMeta(POLICY_TITLE, POLICY_META);
   app.innerHTML = POLICY_HTML;
@@ -585,7 +628,7 @@ function signupAllowed() {
   const st = signupState();
   if (st?.done) return false;
   if (st?.dismissed && Date.now() - st.dismissed < 7 * 864e5) return false;
-  return !location.hash.startsWith('#/cart') && !document.querySelector('.signup, .mini'); // never over the "Added to cart" box
+  return !ON_START && !location.hash.startsWith('#/cart') && !location.hash.startsWith('#/start') && !document.querySelector('.signup, .mini'); // never over the "Added to cart" box
 }
 function openSignup() {
   if (!signupAllowed()) return;
@@ -658,12 +701,22 @@ function scheduleSignup() {
 
 // ---------------------------------------------------------------- Home Gym Starter Kit (Wix rule: 15% off 3+ home-gym items)
 const KIT = [
-  { slug: 'foldable-9-in-1-push-up-board-for-home-gym', name: '9-in-1 Push-Up Board' },
-  { slug: '11-fitness-workout-bands-sports-gym', name: '11-Piece Resistance Bands' },
-  { slug: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', name: 'Ab Wheel Set' }
+  { slug: 'foldable-9-in-1-push-up-board-for-home-gym', name: '9-in-1 Push-Up Board', start: 'Color-coded hand positions for chest, shoulders, back and triceps. Folds flat.' },
+  { slug: '11-fitness-workout-bands-sports-gym', name: '11-Piece Resistance Bands', start: 'Five bands, two handles, two ankle straps, a door anchor and a tote bag.' },
+  { slug: 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', name: 'Ab Wheel Set', start: 'Ab wheel, lifting handles, straight grip and latex rope. Comes apart to store.' }
 ];
 const KIT_RULE_SLUGS = new Set([...KIT.map(k => k.slug), '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'gym-fitness-adjustable-count-hand-grip-set', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym']);
 const priceNum = s => Number(String(s || '').replace(/[^0-9.]/g, '')) || 0;
+
+// Same rounding as Wix: 15% per item, discount cut to whole cents (so the page never shows less than the cart charges).
+const kitPrice = prices => prices.reduce((n, p) => n + Math.round(p * 100) - Math.floor(Math.round(p * 100) * 0.15 + 1e-9), 0) / 100;
+
+/** Adds one unit of the cheapest in-stock version of a product. */
+async function addCheapest(slug) {
+  const p = await fetchProductBySlug(slug);
+  const v = [...p.variants].filter(x => x.inStock).sort((a, b) => priceNum(a.price) - priceNum(b.price))[0] || p.variants[0];
+  return addToCart(p, v, 1, v?.choices || {});
+}
 
 function kitHtml() {
   return `<section class="kit reveal" data-kit>
@@ -687,11 +740,7 @@ async function wireKit(root) {
     const btn = e.currentTarget, msg = el.querySelector('[data-kit-msg]');
     btn.disabled = true; btn.textContent = 'Adding the kit…'; msg.textContent = '';
     try {
-      for (const k of KIT) {
-        const p = await fetchProductBySlug(k.slug);
-        const v = [...p.variants].filter(x => x.inStock).sort((a, b) => priceNum(a.price) - priceNum(b.price))[0] || p.variants[0];
-        cart = await addToCart(p, v, 1, v?.choices || {});
-      }
+      for (const k of KIT) cart = await addCheapest(k.slug);
       setCount(cart.count);
       toast('Kit added: 15% off applies automatically');
       location.hash = '#/cart';
@@ -705,7 +754,7 @@ async function wireKit(root) {
     const by = new Map(products.map(p => [p.slug, p]));
     const items = KIT.map(k => by.get(k.slug)).filter(Boolean);
     const total = items.reduce((s, p) => s + priceNum(p.price), 0);
-    if (total) el.querySelector('[data-kit-price]').innerHTML = `<s>$${total.toFixed(2)}</s> <b>$${(total * 0.85).toFixed(2)}</b> with the kit`;
+    if (total) el.querySelector('[data-kit-price]').innerHTML = `<s>$${total.toFixed(2)}</s> <b>$${kitPrice(items.map(p => priceNum(p.price))).toFixed(2)}</b> with the kit`;
   } catch { /* the kit button still works without the preview */ }
 }
 new MutationObserver(() => {
@@ -716,15 +765,16 @@ new MutationObserver(() => {
 // ---------------------------------------------------------------- router
 function route() {
   // On a product page every other section lives on the home document.
-  if ((PAGE_SLUG || ON_POLICY) && location.hash.startsWith('#/')) { location.replace(`/${location.search}${location.hash}`); return; }
+  if ((PAGE_SLUG || ON_POLICY || ON_START) && location.hash.startsWith('#/')) { location.replace(`/${location.search}${location.hash}`); return; }
   if (/^#\/shipping-returns\b/.test(location.hash)) { location.replace(POLICY_PATH + location.search); return; }
   document.body.classList.remove('menu-open');
   document.querySelector('.mini')?.remove();
-  const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : ON_POLICY ? ['shipping-returns'] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
-  setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : ON_POLICY ? POLICY_PATH : '/');
+  const parts = PAGE_SLUG ? ['product', PAGE_SLUG] : ON_POLICY ? ['shipping-returns'] : ON_START ? ['start'] : (location.hash.replace(/^#\/?/, '').split('?')[0] || '').split('/').filter(Boolean).map(decodeURIComponent);
+  setCanonical(parts[0] === 'product' && parts[1] ? productPath(parts[1]) : ON_POLICY ? POLICY_PATH : parts[0] === 'start' ? START_PATH : '/');
   document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#/${parts.join('/')}`));
   window.scrollTo(0, 0);
   document.body.classList.toggle('on-home', !parts.length);
+  document.body.classList.toggle('on-start', parts[0] === 'start');
   document.body.classList.remove('stage-light');
   if (!parts.length) return home();
   if (parts[0] === 'shop') return shop(parts[1] || '');
@@ -732,6 +782,7 @@ function route() {
   if (parts[0] === 'cart') return cartPage();
   if (parts[0] === 'new-year') return newYear();
   if (parts[0] === 'picks' || parts[0] === 'tiktok') return tiktokPicks();
+  if (parts[0] === 'start') return start();
   if (parts[0] === 'shipping-returns') return shippingReturns();
   return notFound();
 }
@@ -743,7 +794,7 @@ window.addEventListener('scroll', () => document.body.classList.toggle('scrolled
 route();
 // Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
 refreshCatalog().then(changed => {
-  const onList = !PAGE_SLUG && !ON_POLICY && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
+  const onList = !PAGE_SLUG && !ON_POLICY && !ON_START && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
   if (changed && onList && window.scrollY < 200) route();
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
