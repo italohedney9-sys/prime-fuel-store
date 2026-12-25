@@ -2,6 +2,7 @@ import './style.css';
 import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro, priceText, SLUGS } from './film.js';
 import { openingHtml, startOpening } from './opening.js';
 import { KIT_ON, GYM_ON } from './flags.js';
+import { startTracking, rememberCheckout, purchaseReturn } from './track.js';
 import { ON_START, START_PATH, startHtml, cartOffer, offerHtml } from './funnel.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
 import {
@@ -112,13 +113,13 @@ function setMeta(title, description) {
     description || 'Performance training apparel and gym gear for men and women. Free US shipping over $39.');
 }
 
-function toast(msg, ok = true) {
+function toast(msg, ok = true, ms = 3200) {
   const t = document.createElement('div');
   t.className = `toast ${ok ? '' : 'error'}`;
   t.setAttribute('role', 'status');
   t.textContent = msg;
   document.body.append(t);
-  setTimeout(() => t.remove(), 3200);
+  setTimeout(() => t.remove(), ms);
 }
 
 const skeleton = n => Array.from({ length: n }, () => '<div class="card skeleton"><div class="card-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('');
@@ -489,7 +490,7 @@ async function cartPage() {
     };
     box.querySelector('[data-checkout]').onclick = async e => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Opening secure checkout…';
-      try { window.location.href = await checkoutUrl(BASE_URL); }
+      try { const to = await checkoutUrl(BASE_URL); rememberCheckout(cart); window.location.href = to; }
       catch (err) { msg.textContent = err.message; b.disabled = false; b.textContent = 'Checkout securely'; }
     };
   };
@@ -793,14 +794,17 @@ shell();
 window.addEventListener('hashchange', route);
 window.addEventListener('pf:motion', route);
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive: true });
+startTracking();
+const PAID = purchaseReturn();
 route();
+if (PAID) toast('Thank you! Your order is confirmed. Check your email for the details.', true, 12000);
 // Pages paint from the built-in catalog; then check Wix for price/product changes and quietly repaint the list pages.
 refreshCatalog().then(changed => {
   const onList = !PAGE_SLUG && !ON_POLICY && !ON_START && (!location.hash.replace(/^#\/?/, '') || location.hash.startsWith('#/shop'));
   if (changed && onList && window.scrollY < 200) route();
 }).catch(() => {});
 fetchCart().then(c => { cart = c; setCount(c.count); }).catch(() => {});
-scheduleSignup();
+if (!PAID) scheduleSignup();
 
 // ---------------------------------------------------------------- reviews (real, verified buyers only — never seeded)
 const starsHtml = n => `<span class="rv-stars" aria-label="${n.toFixed(1)} out of 5 stars">${[1, 2, 3, 4, 5].map(i => `<i class="${n >= i - 0.25 ? 'on' : n >= i - 0.75 ? 'half' : ''}">★</i>`).join('')}</span>`;
