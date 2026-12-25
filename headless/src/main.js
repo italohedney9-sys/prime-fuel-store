@@ -20,7 +20,7 @@ const NAV = [
   { label: 'Men', slug: 'men' },
   { label: 'Women', slug: 'women' },
   { label: 'Equipment', slug: 'accessories' },
-  { label: 'Footwear', slug: 'footwear' }
+  ...(GYM_ON ? [{ label: 'Footwear', slug: 'footwear' }] : []) // empty while the shoes have no supplier
 ];
 
 let cart = { lines: [], count: 0 };
@@ -30,12 +30,13 @@ const PROMO = { code: 'NEWYEAR15', start: Date.parse('2026-12-26T05:00:00Z'), en
 const promoLive = () => Date.now() >= PROMO.start && Date.now() < PROMO.end;
 const promoSoon = () => Date.now() < PROMO.start;
 const NEW_YEAR = {
-  gym: ['everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', 'gym-fitness-adjustable-count-hand-grip-set', 'luvas-treino-peso', 'garrafa-aço-térmica']
+  gym: !GYM_ON ? ['rubber-coated-weight-plates-for-home-and-gym-use', 'household-abdominal-wheel-fitness-board', 'automatic-rebound-abdominal-wheel', 'compact-pilates-sliding-board', '13-piece-yoga-pilates-set', 'grip-strengthener-spring-grip-finger-exerciser', 'boxing-target-machine', 'ascent-clear-whey-protein-isolate-orange-mango'] : ['everfit-24kg-dumbbells-adjustable-dumbbell-weight-plates-home-gym', 'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym', '9-in-1-push-up-rack-board-system-fitness-workout-train-gym-exercise', 'foldable-9-in-1-push-up-board-for-home-gym', '11-fitness-workout-bands-sports-gym', 'multifunctional-abdominal-wheel-pull-strap-gym-fitness-training-set', 'gym-fitness-adjustable-count-hand-grip-set', 'luvas-treino-peso', 'garrafa-aço-térmica']
 };
 
 
 // Products featured in our TikTok videos (newest first). Linked from the TikTok bio: primefuelstore.net/picks
-const TIKTOK_PICKS = [
+// While most of them are hidden (no supplier), the page shows store picks instead and does not claim they are from the videos.
+const TIKTOK_PICKS = !GYM_ON ? ['fit-flow-set', 'slim-fit-sports-jacket', 'peach-fit-yoga-pants', 'slim-fit-dry-fit-jacket-for-men-one-piece', 'ascent-clear-whey-protein-isolate-orange-mango', 'flow-fit-sleeveless-jumpsuit', 'slim-fit-dry-fit-running-tank-top-for-men-one-piece', 'lift-fit-bra'] : [
   'soozier-wall-mount-pull-up-bar-upper-body-training-workout-home-gym',
   '4081447-iron-ic-casual-outdoor-gym-yoga-running-mens-athletic-pants',
   'slim-fit-dry-fit-jacket-for-men-one-piece',
@@ -548,14 +549,14 @@ async function newYear() {
 }
 
 async function tiktokPicks() {
-  setMeta('As seen on TikTok', 'Every product from our TikTok videos in one place. Free US shipping over $39 and 10% off your first order with code FUEL.');
+  setMeta(GYM_ON ? 'As seen on TikTok' : 'Our picks', (GYM_ON ? 'Every product from our TikTok videos in one place.' : 'Training gear we like right now, in one place.') + ' Free US shipping over $39 and 10% off your first order with code FUEL.');
   const live = promoLive();
   const code = live ? PROMO.code : 'FUEL';
   app.innerHTML = `
     <section class="picks-hero page-top">
       <p class="eyebrow">@primefuelshop</p>
-      <h1>As seen on TikTok</h1>
-      <p class="lead">Every product from our videos, in one place. Tap one to see sizes, colors and price.</p>
+      <h1>${GYM_ON ? 'As seen on TikTok' : 'Our picks'}</h1>
+      <p class="lead">${GYM_ON ? 'Every product from our videos, in one place.' : 'Training gear we like right now.'} Tap one to see sizes, colors and price.</p>
       <div class="picks-code">
         <span>${live ? '15% off' : '10% off your first order'} · code <b>${code}</b></span>
         <button type="button" class="btn" data-copy="${code}">Copy code</button>

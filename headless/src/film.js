@@ -100,7 +100,7 @@ export const scenes = {
         <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${((i + TURN.length + 2) % TURN.length) - 2}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
-          <div class="hero-cta"><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn btn-ghost" href="#/shop">Shop all</a></div>
+          <div class="hero-cta">${GYM_ON ? '<a class="btn" href="#/shop/accessories">Shop home gym</a>' : '<a class="btn" href="#/shop/women">Shop women</a>'}<a class="btn btn-ghost" href="#/shop">Shop all</a></div>
           <button type="button" class="motion-btn" data-motion hidden>▶ Play the animations</button>
           <div class="turn-keys" role="group" aria-label="Choose a product">${TURN.map((x, i) => `<button type="button" data-go="${i}" aria-label="${x.name}" aria-pressed="${!i}"><i></i></button>`).join('')}</div>
         </div>
