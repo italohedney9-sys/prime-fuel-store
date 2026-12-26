@@ -48,7 +48,7 @@ export const startHtml = ({ kitArt, kit }) => `
   <section class="block start-faq">
     <h2 class="start-h">Before you order</h2>
     <details><summary>How does the 15% off work?</summary><p>It comes off automatically in your cart when you buy any 3 home-gym items. No code needed.</p></details>
-    <details><summary>How long is delivery?</summary><p>About 7 days, to addresses in the United States. Orders of $39 or more ship free; smaller orders ship for $4.99.</p></details>
+    <details><summary>How long is delivery?</summary><p>In the United States, about 7 days: orders of $39 or more ship free and smaller orders ship for $4.99. To the UK and Europe, an estimated 10-15 business days for a flat $9.99.</p></details>
     <details><summary>Can I return it?</summary><p>Yes, within 30 days of delivery if it is new and unused. We pay return shipping when an item is defective or wrong; otherwise the customer does. <a href="${POLICY_PATH}">Read the full policy</a></p></details>
     <details><summary>How heavy are the bands?</summary><p>5, 10, 15, 20 and 45 lb. Combine them for more resistance.</p></details>
     <details><summary>Does the board come with a bag?</summary><p>The kit uses the board without the bag. A version with a bag is available on the <a href="/product/${kit[0].slug}/">board's page</a>.</p></details>

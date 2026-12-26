@@ -320,7 +320,7 @@ async function product(slug) {
         <p class="form-msg" data-msg role="alert"></p>
         ${p.description ? `<div class="desc"><h2>Details</h2><p>${esc(p.description).replace(/\n/g, '<br>')}</p></div>` : ''}
         <ul class="pdp-trust">
-          <li><b>US delivery in about 7 days</b>. Free shipping over $39</li>
+          <li><b>US delivery in about 7 days</b>. Free US shipping over $39. <a href="${POLICY_PATH}">UK &amp; Europe delivery</a></li>
           <li><b>${RETURNS_SHORT}</b>. <a href="${POLICY_PATH}">See how it works</a></li>
           <li><b>Secure checkout</b>. Card payments processed by Wix</li>
           <li>Questions? <a href="https://checkout.primefuelstore.net/contact">Contact us</a></li>
@@ -468,7 +468,7 @@ async function cartPage() {
         <p><span>Subtotal</span><span>${esc(cart.subtotal)}</span></p>
         ${cart.discount ? `<p class="disc"><span>Discount</span><span>−${esc(cart.discount)}</span></p>` : ''}
         ${cart.total ? `<p class="tot"><span>Estimated total</span><span>${esc(cart.total)}</span></p>` : ''}
-        <p class="muted small">Shipping and taxes are calculated at checkout. Free US shipping on orders of $39+.</p>
+        <p class="muted small">Shipping and taxes are calculated at checkout. Free US shipping on orders of $39+. UK &amp; Europe: flat $9.99. Some items ship to the US only.</p>
         <button class="btn btn-wide" data-checkout>Checkout securely</button>
         <p class="form-msg" data-msg role="alert"></p>
       </div>`;

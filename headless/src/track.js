@@ -13,7 +13,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export function startTracking() {
   if (!LIVE) return;
   window.dataLayer = window.dataLayer || [];
-  // The store sells to the US only. Visitors from places that require prior consent (Europe, UK, Brazil) get no ad cookies.
+  // The store sells to the US and Europe. Visitors from places that require prior consent (Europe, UK, Brazil) get no ad cookies.
   // Decided here by time zone: Google's own region list fails closed when it cannot place the visitor, and US sales would be lost.
   let zone = '';
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }

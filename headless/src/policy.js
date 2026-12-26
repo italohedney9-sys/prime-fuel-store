@@ -4,15 +4,16 @@ const CONTACT = 'https://checkout.primefuelstore.net/contact';
 export const POLICY_PATH = '/shipping-returns/';
 export const POLICY_TITLE = 'Shipping & Returns';
 export const RETURNS_SHORT = '30-day returns';
-export const POLICY_META = 'PRIME FUEL ships to the United States. Delivery in about 7 days, free shipping over $39 and 30-day returns.';
+export const POLICY_META = 'PRIME FUEL ships to the United States, the United Kingdom and Europe. Free US shipping over $39, flat $9.99 to Europe, and 30-day returns.';
 export const POLICY_HTML = `
     <section class="block page-top policy">
       <h1 class="page-title">Shipping &amp; Returns</h1>
       <h2>Shipping</h2>
       <ul>
-        <li>We ship to addresses in the <b>United States</b>.</li>
-        <li>Orders are delivered in <b>about 7 days</b>.</li>
-        <li><b>Free standard shipping</b> on orders of $39 or more. Orders under $39 ship for $4.99.</li>
+        <li><b>United States:</b> delivered in <b>about 7 days</b>. <b>Free standard shipping</b> on orders of $39 or more; orders under $39 ship for $4.99.</li>
+        <li><b>United Kingdom and Europe:</b> flat <b>$9.99</b> per order, estimated 10-15 business days. We ship to the UK, all EU countries, Norway, Switzerland, Iceland and Liechtenstein.</li>
+        <li>Some items ship to US addresses only. Checkout tells you if an item can't be sent to your address.</li>
+        <li>Prices are in US dollars. Orders outside the US may be charged import VAT, duties or handling fees by local authorities or the carrier.</li>
         <li>You get an email when your order ships.</li>
       </ul>
       <h2>Returns</h2>
