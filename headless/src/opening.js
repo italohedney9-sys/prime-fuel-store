@@ -1,24 +1,23 @@
 // Opening film of the home page. It plays the search on its own, then follows the scroll.
 // Drawn on a canvas in two layouts: portrait (phones) and landscape (computers). Prices come from the live catalog.
 import './opening.css';
-import bellSide from './film/bell-side.webp';
-import dpHandle from './film/dp-handle.webp';
-import dpTray from './film/dp-tray.webp';
-import dpPlate from './film/dp-plate.webp';
-import board from './film/board.webp';
-import chest from './film/board-chest.webp';
-import shoulders from './film/board-shoulders.webp';
-import back from './film/board-back.webp';
-import triceps from './film/board-triceps.webp';
-import heroMan from './film/hero-man.webp';
 import wFlow from './film/w-flow.webp';
 import wGrey from './film/w-grey.webp';
 import wGreen from './film/w-mint.webp';
 import wOrange from './film/w-orange.webp';
-import kitBoard from './film/kit-board.webp';
-import kitBands from './film/kit-bands.webp';
+import legs from './film/legs.webp';
+import fz0 from './film/fz0.webp';
+import fz1 from './film/fz1.webp';
+import fz2 from './film/fz2.webp';
+import fz3 from './film/fz3.webp';
+import mJacket from './film/m-jacket.webp';
+import mTank1 from './film/m-tank1.webp';
+import mTank3 from './film/m-tank3.webp';
+import mComp from './film/m-comp.webp';
 
-const SRC = { bellSide, dpHandle, dpTray, dpPlate, board, chest, shoulders, back, triceps, heroMan, wFlow, wGrey, wGreen, wOrange, kitBoard, kitBands };
+const SRC = { wFlow, wGrey, wGreen, wOrange, legs, fz0, fz1, fz2, fz3, mJacket, mTank1, mTank3, mComp };
+// Only products that are on sale and have a supplier (since Jan 2027: women's and men's activewear).
+const SL = { legs: 'elevate-scrunch-booty-high-waisted-seamless-leggings', zip: 'flex-fit-zip-jumpsuit', mjacket: 'slim-fit-dry-fit-jacket-for-men-one-piece', flow: 'fit-flow-set' };
 const LIME = '#C6FF00', INK = '#0a0a0a', OFF = '#f1f3ec', UI = '"Inter Variable", system-ui, sans-serif';
 const KEY = 'pf_opening', T0 = 1.9, END = 15.4; // the scroll plays the film from T0 to END (seconds)
 
@@ -80,7 +79,7 @@ function search(t) {
     x.strokeStyle = g; x.globalAlpha = .09; for (let i = 1; i < 7; i++) { rr(540, BY, w, h, 75); x.lineWidth = i * 15; x.stroke(); } x.globalAlpha = 1;
     rr(540, BY, w, h, 75); x.fillStyle = '#161616'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#3a3a3a'; x.stroke(); x.strokeStyle = g; x.lineWidth = 7; x.stroke();
     x.globalAlpha = P(t, .25, .5); S('#cfcfcf', 7); circ(168, BY - 6, 20); x.stroke(); line([183, BY + 9, 198, BY + 24]);
-    const q = 'build muscle at home', s = q.slice(0, Math.floor(P(t, .5, 1.85) * q.length + .001));
+    const q = 'a new fit for 2027', s = q.slice(0, Math.floor(P(t, .5, 1.85) * q.length + .001));
     txt(s || 'Search your goal', 230, BY + 20, 58, s ? '#fff' : '#8b8b8b', UI, 'left', '600');
     x.fillStyle = LIME; x.fillRect(234 + (s ? x.measureText(s).width : 0), BY - 32, 5, 64); x.globalAlpha = 1;
     const act = t > 1.75, pr = 1 - .16 * Math.sin(Math.PI * P(t, 2.3, 2.52));
@@ -107,54 +106,60 @@ function wall(t) {
   const w = L(180, 900, k) * (1 - suck) + 230 * suck, grow = io(P(t, 4.62, 5));
   if (grow > 0) { circ(mx, my, L(115, 2600, grow * grow)); x.fillStyle = INK; x.fill(); return; }
   rr(mx, my, w + 26, 256, 140); x.fillStyle = LIME; x.fill(); rr(mx, my, w, 230, 120); x.fillStyle = INK; x.fill();
-  x.save(); x.clip(); x.globalAlpha = 1 - P(t, 4.25, 4.4); rise('YOUR WHOLE GYM', mx, my + 43, 118, LIME, t, 3.35); x.restore();
+  x.save(); x.clip(); x.globalAlpha = 1 - P(t, 4.25, 4.4); rise('YOUR NEW FIT', mx, my + 43, 118, LIME, t, 3.35); x.restore();
 }
 
-// ---------------------------------------------------------------- C: the dumbbell builds itself
-function bell(t) {
+// A photo on a rounded card with a soft shadow (the photo fills the card).
+function card(n, cx, cy, w, h, { rot = 0, sx = 1, a = 1, sc = 1 } = {}) {
+  const i = I[n]; x.save(); x.globalAlpha *= a; x.translate(cx, cy); x.rotate(rot); x.scale(sx * sc, sc);
+  x.fillStyle = 'rgba(0,0,0,.28)'; rr(0, 26, w, h, 44); x.fill(); rr(0, 0, w, h, 44); x.fillStyle = '#e7e5ec'; x.fill();
+  if (i) { x.save(); x.clip(); const k = Math.max(w / i.width, h / i.height); x.drawImage(i, -i.width * k / 2, -i.height * k / 2, i.width * k, i.height * k); x.restore(); }
+  x.restore();
+}
+
+// ---------------------------------------------------------------- C: women, the zip jumpsuit fans out in its colours
+const ZIP = ['fz0', 'fz1', 'fz2', 'fz3'];
+let CW = 640, CH = 800; // cards are bigger on phones (set in draw)
+function women(t) {
   bg(INK);
-  const slam = t - 6, sh = slam > 0 ? Math.exp(-slam * 11) * 22 : 0, DY = 1170;
+  const slam = t - 6, sh = slam > 0 ? Math.exp(-slam * 11) * 22 : 0, DY = land ? 1170 : 1290;
   x.save(); x.translate(Math.sin(slam * 90) * sh, Math.cos(slam * 70) * sh);
   G(540, DY, 1380, 600, .92, () => {
     const gl = x.createRadialGradient(540, 1130, 40, 540, 1130, 800); gl.addColorStop(0, '#2c3320'); gl.addColorStop(1, 'rgba(10,10,10,0)'); x.globalAlpha = cl((t - 4.85) * 2); x.fillStyle = gl; x.fillRect(-300, 300, 1700, 1700); x.globalAlpha = 1;
     if (slam < 0) {
-      img('dpTray', 540, L(2400, DY + 118, oe(P(t, 4.9, 5.5))), 800); img('dpHandle', 540, L(-500, DY - 52, oe(P(t, 5, 5.6))), 860);
-      for (let n = 0; n < 10; n++) {
-        const side = n % 2 ? 1 : -1, r = n >> 1, a = 4.98 + r * .07, k = oe(P(t, a, a + .45)), c = ie(P(t, 5.45 + (4 - r) * .045, 5.98)); if (t < a) continue;
-        const ey = DY - 420 + (r % 2 ? 235 : 0) + Math.sin(t * 4 + n) * 8, X = L(L(540 + side * 1300, 540 + side * (140 + r * (land ? 62 : 92)), k), 540 + side * (165 + r * 48), c), Y = L(L(ey - 300, ey, k), DY - 60, c), spin = Math.cos(L(side * 5 * (1 - k), Math.PI / 2 * .93, c));
-        img('dpPlate', X, Y, L(175, 390, c), { sx: Math.abs(spin) < .09 ? .09 : spin, rot: side * .25 * (1 - c) });
+      for (let n = 3; n >= 0; n--) { // four colours fly in as a fan, then close into one card
+        const a = 4.95 + (3 - n) * .09, k = oe(P(t, a, a + .5)), c = ie(P(t, 5.5, 5.98)); if (t < a) continue;
+        const d = n - 1.5, X = L(540 + d * (land ? 300 : 190), 540, c), Y = L(DY + 1500, DY + Math.abs(d) * 40, k) - Math.abs(d) * 40 * c;
+        card(ZIP[n], X, Y, CW, CH, { rot: L(d * .2 + (1 - k) * d * .4, 0, c), sc: L(.82, 1, c) });
       }
     } else {
-      x.globalAlpha = .55; x.fillStyle = '#000'; x.beginPath(); x.ellipse(540, DY + 300, 400, 34, 0, 0, 7); x.fill(); x.globalAlpha = 1;
-      img('bellSide', 540, DY + Math.sin(t * 2.2) * 8, 960 * (1 + .13 * Math.exp(-slam * 7) * Math.cos(slam * 16)));
-      if (slam < .4) { const q = oc(slam / .4); S(LIME, 26 * (1 - q)); x.globalAlpha = 1 - q; circ(540, DY, L(220, 820, q)); x.stroke(); x.globalAlpha = 1; }
+      x.globalAlpha = .55; x.fillStyle = '#000'; x.beginPath(); x.ellipse(540, DY + CH / 2 + 60, 360, 30, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+      const st = Math.max(0, Math.floor((t - 6.2) / .3)), q = t - 6.2 - st * .3, n = t < 6.2 ? 0 : (st + 1) % 4;
+      card(ZIP[n], 540, DY + Math.sin(t * 2.2) * 8, CW, CH, { sc: 1 + .06 * Math.exp(-slam * 7) * Math.cos(slam * 16), sx: t < 6.2 ? 1 : L(.08, 1, oe(P(q, 0, .16))) });
+      if (slam < .4) { const r = oc(slam / .4); S(LIME, 26 * (1 - r)); x.globalAlpha = 1 - r; rr(540, DY, L(CW, CW * 1.5, r), L(CH, CH * 1.5, r), 60); x.stroke(); x.globalAlpha = 1; }
     }
   });
-  G(540, 500, 500, 490, 1.12, () => {
-    const k = io(P(t, 6.02, 6.95)), step = Math.round(k * 14), lb = L(5.5, 53, k);
-    if (t > 5.95) {
-      const pop = sp(t - 5.95, 2, 7); x.globalAlpha = cl(pop); const s = lb >= 52.9 ? '53' : lb.toFixed(1);
-      at(540, 560, .7 + .3 * pop, () => { x.font = '330px Anton'; const w = x.measureText(s).width; txt(s, -50, 120, 330, '#fff'); txt('LB', -26 + w / 2, 120, 110, LIME, 'Anton', 'left'); });
-      for (let i = 0; i < 15; i++) { const h = i === step ? 74 : 46; x.fillStyle = i <= step ? LIME : '#3a3a3a'; x.beginPath(); x.roundRect(195 + i * 48, 762 - h / 2, 18, h, 9); x.fill(); } x.globalAlpha = 1;
-    }
-    rise('ONE DUMBBELL.', 540, 300, 112, '#fff', t, 5, 5.72); rise('15 WEIGHTS.', 540, 300, 112, LIME, t, 6);
-  });
+  G(540, 500, 500, 490, 1.12, () => { rise('ONE ZIP.', 540, 330, 150, '#fff', t, 5, 5.72); rise('8 COLORS.', 540, 330, 150, LIME, t, 6); });
   x.restore();
 }
 
-// ---------------------------------------------------------------- D: the push-up board
-const ZONES = [['chest', 'CHEST', '#3f55ff'], ['shoulders', 'SHOULDERS', '#ff4652'], ['back', 'BACK', '#d8a900'], ['triceps', 'TRICEPS', '#1fc24f']];
-function pushup(t) {
+// ---------------------------------------------------------------- D: men, a deck of training gear
+const MEN = [['mJacket', 'JACKETS', '#1c8f3c'], ['mTank1', 'TANKS', '#2f6bff'], ['mTank3', 'BLACK', '#0a0a0a'], ['mComp', 'LAYERS', '#e23b46']];
+function men(t) {
   bg(OFF); dots('#d9ddcf', 3);
   const idx = cl(Math.floor((t - 7.75) / .5), -1, 3), k0 = t - 7.75 - idx * .5, b = sp(t - 7.5, 1.4, 5.5);
   G(540, 440, 490, 470, 1, () => {
-    rise('TRAIN YOUR', 540, 330, 120, INK, t, 7.5); if (idx < 0) return;
+    rise('TRAIN IN', 540, 330, 120, INK, t, 7.5); if (idx < 0) return;
     x.save(); x.beginPath(); x.rect(-600, 372, 2280, 275); x.clip(); const k = oe(P(k0, 0, .32));
-    if (idx > 0) txt(ZONES[idx - 1][1], 540, 600 - 270 * k, 205, ZONES[idx - 1][2]); txt(ZONES[idx][1], 540, 600 + 280 * (1 - k), 205, ZONES[idx][2]); x.restore();
+    if (idx > 0) txt(MEN[idx - 1][1], 540, 600 - 270 * k, 205, MEN[idx - 1][2]); txt(MEN[idx][1], 540, 600 + 280 * (1 - k), 205, MEN[idx][2]); x.restore();
   });
   G(540, 1090, 1375, 590, .8, () => {
-    at(540, L(2500, 850, b), 1, () => { x.globalAlpha = .1; x.fillStyle = INK; for (let i = 0; i < 3; i++) { rr(0, 26, 930 + i * 24, 250 + i * 24, 50); x.fill(); } x.globalAlpha = 1; img('board', 0, 0, 980); ZONES.forEach((z, i) => i <= idx && img(z[0], 0, 0, 980, { a: oe(P(t - 7.75 - i * .5, 0, .2)) })); }, (1 - b) * -.5);
-    const m = sp(t - 8.05, 1.3, 5.5); if (m > 0) img('heroMan', 540, L(2700, 1225, m) + Math.sin(Math.max(0, t - 8.6) * 5) * 16, 1010);
+    const top = Math.max(0, idx);
+    for (let i = 0; i <= top; i++) {
+      const a = 7.75 + i * .5, k = i ? oe(P(t, a - .1, a + .3)) : 1, d = top - i, dk = i < top ? oe(P(t, 7.75 + top * .5 - .1, 7.75 + top * .5 + .3)) : 0, dd = d - 1 + dk;
+      const X = i ? L(1500, 540, k) : 540, Y = (i ? 0 : L(1700, 0, b)) + (land ? 1060 : 1230);
+      card(MEN[i][0], X - Math.max(0, dd) * 80, Y - Math.max(0, dd) * 24, CW, CH, { rot: (1 - k) * .35 - Math.max(0, dd) * .08, sc: 1 - Math.max(0, dd) * .06, a: 1 - Math.max(0, dd) * .25 });
+    }
   });
 }
 
@@ -179,7 +184,7 @@ function wear(t) {
 }
 
 // ---------------------------------------------------------------- F: the bag fills up
-const ITEMS = [['kitBoard', 'Push-Up Board', 'board', 190], ['bellSide', 'Adjustable Dumbbell', 'bell', 190], ['wFlow', 'Fit Flow Set', 'flow', 86], ['kitBands', 'Resistance Bands', 'bands', 165]];
+const ITEMS = [['legs', 'Scrunch Leggings', 'legs', 120], ['mJacket', 'Training Jacket', 'mjacket', 206], ['wFlow', 'Fit Flow Set', 'flow', 86], ['fz0', 'Zip Jumpsuit', 'zip', 206]];
 function phone(t) {
   bg(INK); x.globalAlpha = .2; dots('#cfcfcf', 2); x.globalAlpha = 1;
   const u = t - 12.2, z = 1 + .1 * io(P(t, 12.9, 13.5));
@@ -192,7 +197,7 @@ function phone(t) {
     S(INK, 7); at(270, -548, 1, () => { line([-26, -14, 26, -14, 22, 30, -22, 30, -26, -14]); x.beginPath(); x.moveTo(-13, -14); x.quadraticCurveTo(-13, -36, 0, -36); x.quadraticCurveTo(13, -36, 13, -14); x.stroke(); if (n) { circ(30, -26, 23); x.fillStyle = LIME; x.fill(); txt(n, 30, -14, 33, INK, UI, 'center', '800'); } });
     ITEMS.forEach((p, i) => {
       const y = -355 + i * 232 + (1 - oe(P(u, .18 + i * .07, .75 + i * .07))) * 600; rr(0, y, 650, 208, 44); x.fillStyle = '#fff'; x.fill(); rr(-210, y, 206, 184, 34); x.fillStyle = '#e6e9de'; x.fill();
-      x.save(); x.clip(); img(p[0], -210, y, p[3]); x.restore(); txt(p[1], -88, y - 10, 39, INK, UI, 'left', '700'); txt(priceOf(slugs[p[2]]), -88, y + 48, 38, '#5a5f52', UI, 'left', '600');
+      x.save(); x.clip(); img(p[0], -210, y, p[3]); x.restore(); txt(p[1], -88, y - 10, 39, INK, UI, 'left', '700'); txt(priceOf(SL[p[2]]), -88, y + 48, 38, '#5a5f52', UI, 'left', '600');
       const o = 12.95 + i * .13, on = t > o; at(262, y + 48, 1 + .3 * (on ? Math.exp(-(t - o) * 12) : 0), () => { circ(0, 0, 34); x.fillStyle = on ? LIME : INK; x.fill(); S(on ? INK : '#fff', 7); on ? line([-13, 1, -3, 11, 14, -9]) : line([-12, 0, 12, 0], [0, -12, 0, 12]); });
     });
     const cy = L(900, 596, oe(P(u, .45, .95))); rr(0, cy, 650, 124, 62); x.fillStyle = INK; x.fill(); txt('Checkout', 0, cy + 17, 48, LIME, UI, 'center', '700'); x.restore();
@@ -217,9 +222,10 @@ function logo(t) {
 }
 
 function draw(t) {
-  if (t < 3) search(t); else if (t < 5) wall(t); else if (t < 7.4) bell(t);
-  else if (t < 7.85) { const k = io(P(t, 7.4, 7.85)); bell(t); sheet(k, 140 * (1 - k * k), () => pushup(t)); }
-  else if (t < 9.7) pushup(t); else if (t < 10.05) { const k = io(P(t, 9.7, 10.02)); pushup(t); sheet(k, 140 * (1 - k), () => wear(t)); }
+  CW = land ? 640 : 780; CH = land ? 800 : 975;
+  if (t < 3) search(t); else if (t < 5) wall(t); else if (t < 7.4) women(t);
+  else if (t < 7.85) { const k = io(P(t, 7.4, 7.85)); women(t); sheet(k, 140 * (1 - k * k), () => men(t)); }
+  else if (t < 9.7) men(t); else if (t < 10.05) { const k = io(P(t, 9.7, 10.02)); men(t); sheet(k, 140 * (1 - k), () => wear(t)); }
   else if (t < 12.15) wear(t); else if (t < 12.5) { wear(t); x.save(); circ((x0 + x1) / 2, (y0 + y1) / 2, 2300 * io(P(t, 12.15, 12.48)) ** 1.4); x.clip(); phone(t); x.restore(); }
   else if (t < 13.95) phone(t); else logo(t);
 }
@@ -233,7 +239,7 @@ export function openingHtml(isStill) {
   try { if (!all && sessionStorage.getItem(KEY)) return ''; } catch { /* private mode */ }
   return `<section class="op" data-op aria-label="PRIME FUEL opening film"><div class="op-pin"><canvas aria-hidden="true"></canvas>
     <a class="btn op-cta" data-op-cta href="#/shop"></a>
-    <div class="op-end" data-op-end><a class="btn" href="#/shop/accessories">Shop home gym</a><a class="btn" href="#/shop">Shop all</a></div>
+    <div class="op-end" data-op-end><a class="btn" href="#/shop/women">Shop women</a><a class="btn" href="#/shop/men">Shop men</a></div>
     <div class="op-foot"><span data-op-hint>Scroll to play</span><button type="button" data-op-skip>Skip to the store</button></div></div></section>`;
 }
 export function startOpening(root, { slugs: sl, price, path }) {
@@ -241,7 +247,7 @@ export function startOpening(root, { slugs: sl, price, path }) {
   slugs = sl; priceOf = s => price(s) || '';
   const cv = el.querySelector('canvas'), pin = el.querySelector('.op-pin'), cta = el.querySelector('[data-op-cta]'), end = el.querySelector('[data-op-end]'), hint = el.querySelector('[data-op-hint]'), foot = el.querySelector('.op-foot'), skip = el.querySelector('[data-op-skip]');
   x = cv.getContext('2d', { alpha: false });
-  const LINKS = [[5.9, 7.5, 'Shop the dumbbell', path(slugs.bell), slugs.bell, 'l'], [7.9, 9.7, 'Shop the board', path(slugs.board), slugs.board, 'l'], [11, 12.2, 'Shop the Fit Flow Set', path(slugs.flow), slugs.flow, 'r']];
+  const LINKS = [[5.9, 7.5, 'Shop the zip jumpsuit', path(SL.zip), SL.zip, 'l'], [7.9, 9.7, 'Shop men', '#/shop/men', '', 'l'], [11, 12.2, 'Shop the Fit Flow Set', path(SL.flow), SL.flow, 'r']];
   let cur = autoT, last = -1, prev = 0, near = true, raf = 0, sel, done = false, tf = 1, sig = '';
   const size = () => {
     const w = pin.clientWidth, h = pin.clientHeight, k = Math.min(devicePixelRatio || 1, (w > h ? 1600 : 900) / w);
@@ -254,11 +260,11 @@ export function startOpening(root, { slugs: sl, price, path }) {
     const r = el.getBoundingClientRect(), p = cl(-r.top / Math.max(1, r.height - innerHeight));
     if (autoT < T0 && !document.documentElement.classList.contains('intro-on')) autoT = Math.min(T0, autoT + dt * (p > .01 ? 4 : 1));
     const goal = autoT < T0 ? autoT : L(T0, END, p); cur += (goal - cur) * (1 - Math.exp(-dt * 11)); if (Math.abs(goal - cur) < .002) cur = goal;
-    const ps = [slugs.bell, slugs.board, slugs.flow, slugs.bands].map(priceOf).join(); if (ps !== sig) { sig = ps; last = -1; sel = null; }
+    const ps = Object.values(SL).map(priceOf).join(); if (ps !== sig) { sig = ps; last = -1; sel = null; }
     foot.style.transform = r.top > 0 ? `translateY(${-r.top}px)` : ''; // the promo bar pushes the first screen down
     if (cur !== last) {
       last = cur; x.setTransform(tf, 0, 0, tf, -x0 * tf, -y0 * tf); x.globalAlpha = 1; draw(cur);
-      const n = LINKS.find(c => cur >= c[0] && cur < c[1]); if (n !== sel) { sel = n; cta.classList.toggle('on', !!n); if (n) { const pr = priceOf(n[4]); cta.textContent = n[2] + (pr ? ` · ${pr.replace('From', 'from')}` : ''); cta.href = n[3]; cta.dataset.at = n[5]; } }
+      const n = LINKS.find(c => cur >= c[0] && cur < c[1]); if (n !== sel) { sel = n; cta.classList.toggle('on', !!n); if (n) { const pr = n[4] ? priceOf(n[4]) : ''; cta.textContent = n[2] + (pr ? ` · ${pr.replace('From', 'from')}` : ''); cta.href = n[3]; cta.dataset.at = n[5]; } }
       end.classList.toggle('on', cur > 14.7); hint.classList.toggle('off', cur > 2.4); skip.classList.toggle('off', cur > 14.7); el.classList.toggle('lit', (cur > 2.9 && cur < 4.9) || (cur > 7.75 && cur < 12.3) || cur > 13.8);
       if (cur > 14.7 && !done) { done = true; mark(); }
     }

@@ -143,7 +143,7 @@ async function home() {
   setMeta('', '');
   playIntro();
   app.innerHTML = `
-    ${GYM_ON ? openingHtml(isStill()) : ''}
+    ${openingHtml(isStill())}
     ${scenes.hero(productPath)}
     <div class="marquee" aria-hidden="true"><div class="marquee-track">${'<span>BUILT FOR MORE</span><span>TRAIN HARDER</span><span>FREE US SHIPPING OVER $39</span><span>CODE FUEL · 10% OFF</span>'.repeat(4)}</div></div>
     ${GYM_ON ? scenes.board(productPath) + scenes.bell(productPath) : ''}

@@ -29,7 +29,7 @@ h1, h2, h3, .logo, .footer-brand, .cat-tile span, .ny-strip strong, .marquee spa
 .bg-lime { background: radial-gradient(60% 50% at 50% 58%, #e4ff80, var(--lime) 70%); }
 .bg-light { background: radial-gradient(60% 50% at 50% 50%, #fff, #dfe2d8 75%); }
 .stage-bg.on { clip-path: circle(142% at 50% 72%); transition: clip-path .75s cubic-bezier(.6,0,.2,1); z-index: 1; }
-.hero-type { position: absolute; left: 0; right: 0; top: clamp(68px, 10.5svh, 110px); padding-left: 4.5vw; text-transform: uppercase; line-height: .96; font-size: min(25vw, 17svh); white-space: nowrap; z-index: 2; }
+.hero-type { position: absolute; left: 0; right: 0; top: clamp(68px, 10.5svh, 110px); padding-left: 4.5vw; text-transform: uppercase; line-height: .96; font-size: min(25vw, 17svh); white-space: nowrap; z-index: 4; pointer-events: none; } /* above the product photo: tall outfit photos used to cover the slogan */
 .hero-type > span { display: block; }
 .ht-a { color: var(--ink); transition: color .4s .15s; transform: translateX(calc(var(--p) * -34vw)); }
 .ht-b { color: var(--acc); font-size: calc(1.04em * var(--fit)); transform: translateX(calc(var(--p) * 34vw)); overflow: hidden; padding-top: .04em; }
@@ -61,7 +61,7 @@ body.on-home .header, body.on-home .nav a { transition: color .3s; }
   .hero-type { display: flex; justify-content: center; gap: .16em; padding: 0; top: 15svh; font-size: calc(min(15.6vw, 46svh) * var(--fit)); transition: font-size .5s cubic-bezier(.6,0,.2,1); }
   .s-hero[data-s="3"] { --fit: .8; }
   .ht-b { font-size: 1em; }
-  .hero-item img { width: min(64vw, 90svh); bottom: 9svh; }
+  .hero-item img { width: min(64vw, 90svh); bottom: 9svh; max-height: 78svh; }
   .it1 img { width: min(27vw, 43svh); bottom: 2svh; }
   .it2 img { width: min(58vw, 84svh); bottom: 14svh; }
   .it3 img { width: min(42vw, 60svh); bottom: 9svh; } .it4 img { width: min(44vw, 62svh); bottom: 10svh; }
@@ -295,3 +295,6 @@ html.intro-on { overflow: hidden; }
 }
 @media (hover: none) { .hint { display: none; } }
 @media (min-width: 821px) { .s-pants { --len: 135svh; } }
+/* Tall outfit photos (Fit Flow, yoga pants) keep their shape and stay inside the screen; wide product photos are not affected. */
+.hero-item img { max-height: 60svh; object-fit: contain; object-position: 50% 100%; }
+@media (min-width: 821px) { .hero-item img { max-height: 78svh; } }
