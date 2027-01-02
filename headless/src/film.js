@@ -96,7 +96,7 @@ export const scenes = {
     <section class="scene s-hero" data-scene data-turn data-s="0" data-tone="${TURN[0].tone}" aria-label="PRIME FUEL">
       <div class="pin">
         ${TURN.map((x, i) => `<div class="stage-bg bg-${x.tone}${i ? '' : ' on'}" aria-hidden="true"></div>`).join('')}
-        <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
+        <h1 translate="no" class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
         <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${((i + TURN.length + 2) % TURN.length) - 2}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>
@@ -110,7 +110,7 @@ export const scenes = {
     <section class="scene s-board" data-scene data-board data-m="chest" aria-label="Push-up board">
       <div class="pin">
         <div class="f-copy"><h2>Move your hands.<br>Change the muscle.</h2></div>
-        <div class="b-word" aria-live="polite"><span data-word>Chest</span></div>
+        <div translate="no" class="b-word" aria-live="polite"><span data-word>Chest</span></div>
         <div class="b-stage"><img src="${board}" width="1200" height="351" alt="Color-coded push-up board seen from above" loading="lazy">${MUSCLES.map(m => `<img class="b-lit" data-lit="${m.id}" src="${m.src}" width="1200" height="351" alt="" loading="lazy">`).join('')}</div>
         <div class="b-keys" role="group" aria-label="Choose a muscle">${MUSCLES.map(m => `<button type="button" data-m="${m.id}" aria-pressed="${m.id === 'chest'}"><i aria-hidden="true"></i>${m.name}</button>`).join('')}</div>
         ${buyable ? buy(SLUGS.board, path, 'Get the board') : ''}
@@ -129,7 +129,7 @@ export const scenes = {
   pants: (path, buyable = true) => `
     <section class="scene s-pants" data-scene data-colors data-c="0" aria-label="Peach Fit leggings">
       <div class="pin">
-        <div class="p-word" aria-hidden="true"><span data-color-word>${COLORS[0].name}</span></div>
+        <div translate="no" class="p-word" aria-hidden="true"><span data-color-word>${COLORS[0].name}</span></div>
         <div class="p-stage">${COLORS.map((c, i) => `<img class="${i ? '' : 'on'}" src="${c.src}" width="${c.w}" height="940" alt="${i ? '' : 'Woman in the Peach Fit leggings and matching top'}" loading="lazy">`).join('')}</div>
         <div class="f-copy"><h2>Same fit.<br>Your color.</h2><p>Seamless and stretchy, for yoga, training or every day. Leggings alone or the full set.</p>
           <div class="p-keys" role="group" aria-label="Choose a color">${COLORS.map((c, i) => `<button type="button" data-color="${i}" aria-pressed="${!i}"><i style="background:${c.hex}"></i>${c.name}</button>`).join('')}</div>
@@ -140,7 +140,7 @@ export const scenes = {
     <section class="scene s-whey" data-scene data-whey data-w="0" aria-label="Whey protein flavors">
       <div class="pin">
         <svg class="w-drip" viewBox="0 0 1200 290" preserveAspectRatio="none" aria-hidden="true"><path d="${DRIP}"/></svg>
-        <div class="w-word" aria-hidden="true"><span data-w-word>${FLAVORS[0].word}</span></div>
+        <div translate="no" class="w-word" aria-hidden="true"><span data-w-word>${FLAVORS[0].word}</span></div>
         <div class="w-bits back" aria-hidden="true"><img data-bit="0" src="${FLAVORS[0].bits[0]}" alt=""><img data-bit="1" src="${FLAVORS[0].bits[1]}" alt=""></div>
         <div class="w-tub">${FLAVORS.map((f, i) => `<img class="${i ? '' : 'on'}" src="${f.src}" width="${f.w}" height="${f.h}" alt="${i ? '' : `${f.brand}, ${f.name}`}" loading="lazy">`).join('')}</div>
         <div class="w-pool" aria-hidden="true"><svg class="w-wave a" viewBox="0 0 2160 400" preserveAspectRatio="none"><path d="${WAVE}"/></svg><svg class="w-wave b" viewBox="0 0 2160 400" preserveAspectRatio="none"><path d="${WAVE}"/></svg></div>
@@ -155,7 +155,7 @@ export const scenes = {
   bands: (path, buyable = true) => `
     <section class="scene s-bands" data-scene aria-label="Resistance bands">
       <div class="pin">
-        <div class="bands-type" aria-hidden="true">Eleven pieces</div>
+        <div translate="no" class="bands-type" aria-hidden="true">Eleven pieces</div>
         <div class="bands-img"><img src="${bands}" width="432" height="408" alt="Resistance band set with handles, ankle straps, door anchor and bag" loading="lazy">${[bp0, bp1, bp2, bp3, bp4].map((s, i) => `<img class="bp bp${i}" src="${s}" width="432" height="408" alt="" loading="lazy">`).join('')}</div>
         <div class="f-copy"><h2>Eleven pieces.<br>One bag.</h2><p>Five bands, two handles, two ankle straps, a door anchor and the bag that carries them.</p>${buyable ? buy(SLUGS.bands, path, 'Get the bands') : ''}</div>
       </div>
