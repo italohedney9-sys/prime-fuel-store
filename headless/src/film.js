@@ -96,7 +96,7 @@ export const scenes = {
     <section class="scene s-hero" data-scene data-turn data-s="0" data-tone="${TURN[0].tone}" aria-label="PRIME FUEL">
       <div class="pin">
         ${TURN.map((x, i) => `<div class="stage-bg bg-${x.tone}${i ? '' : ' on'}" aria-hidden="true"></div>`).join('')}
-        <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built for</span> <span class="ht-b" data-hero-word aria-hidden="true">more.</span></h1>
+        <h1 class="hero-type" aria-label="Built for more."><span class="ht-a" aria-hidden="true">Built</span> <span class="ht-b" aria-hidden="true">for <span class="ht-w" data-hero-word>more.</span></span></h1>
         <div class="orbit">${TURN.map((x, i) => `<div class="hero-item it${i}${i ? '' : ' cur'}" style="--d:${((i + TURN.length + 2) % TURN.length) - 2}" ${i ? 'aria-hidden="true"' : ''}><div class="hw"><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${x.alt}" ${i ? 'decoding="async"' : 'fetchpriority="high"'} draggable="false"></div></div>`).join('')}</div>
         <div class="hero-foot">
           <a class="hero-now" data-hero-now href="${path(TURN[0].slug)}"><span data-hero-name>${TURN[0].name}</span> <b class="f-price" data-hero-price data-price-for="${TURN[0].slug}"></b></a>

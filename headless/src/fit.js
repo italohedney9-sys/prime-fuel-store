@@ -7,7 +7,7 @@ const RULES = [
   ['.hero-type', el => {
     const parts = [...el.children], row = getComputedStyle(el).display === 'flex';
     return row ? parts.reduce((a, p) => a + textW(p), 0) + (parseFloat(getComputedStyle(el).columnGap) || 0) * (parts.length - 1) : Math.max(...parts.map(textW));
-  }, el => { const s = getComputedStyle(el); return el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - (s.display === 'flex' ? el.clientWidth * .05 : innerWidth * .045); }],
+  }, el => el.clientWidth * .82 /* room on both sides for the slide-in and cross-over on scroll */],
   ['.p-word, .w-word', el => Math.max(...[...el.children].map(c => c.offsetWidth)), el => el.clientWidth * .94],
   ['.s-whey .w-copy h2', el => el.scrollWidth, el => el.clientWidth]
 ];
