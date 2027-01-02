@@ -13,3 +13,7 @@
 .op.lit .btn { background: #0a0a0a; border-color: #0a0a0a; color: var(--lime); }
 @media (min-width: 821px) { .op-cta { bottom: 11svh; min-height: 58px; padding-inline: 30px; font-size: 17px; } .op-cta[data-at=l] { left: 26%; } .op-cta[data-at=r] { left: 78%; } .op.lit .op-end { bottom: 11svh; } }
 @media (max-height: 520px) { .op .op-cta, .op.lit .op-end { bottom: 14px; min-height: 44px; } }
+/* Translated labels can be much longer than the English ones: wrap them instead of running off the screen */
+.op-cta, .op-end { max-width: calc(100vw - 2 * var(--pad, 16px)); }
+.op-cta { white-space: normal; text-align: center; }
+.op-end { flex-wrap: wrap; justify-content: center; }

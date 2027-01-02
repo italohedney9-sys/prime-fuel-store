@@ -2,6 +2,7 @@ import './style.css';
 import { scenes, sceneFor, startFilm, fillPrices, LEADS, isStill, kitArt, drift, rush, playIntro, priceText, SLUGS } from './film.js';
 import { openingHtml, startOpening } from './opening.js';
 import { KIT_ON, GYM_ON } from './flags.js';
+import { watchFit } from './fit.js';
 import { startTracking, rememberCheckout, purchaseReturn } from './track.js';
 import { ON_START, START_PATH, startHtml, cartOffer, offerHtml } from './funnel.js';
 import { POLICY_HTML, POLICY_META, POLICY_PATH, POLICY_TITLE, RETURNS_SHORT } from './policy.js';
@@ -171,6 +172,7 @@ async function home() {
   startFilm(app, productPath);
   startOpening(app, { slugs: SLUGS, price: priceText, path: productPath });
   observeReveals();
+  watchFit(app);
   try {
     const cats = await fetchCategories();
     const ess = cats.find(c => c.slug === 'the-essentials');
